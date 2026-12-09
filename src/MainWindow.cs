@@ -913,10 +913,10 @@ namespace Kira
             buildBtn.Click += delegate { OpenBuildDownloader(); };
 
             SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.auto"), L.T("maint.icon.autoDesc"), autoToggle));
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.oldBuild.title"), OldBuildsDesc(), deleteBtn));
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("selfup.title"), L.F("selfup.desc", SelfUpdater.Version), updBtn));
             SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.title"), L.T("maint.icon.desc"), repairBtn));
             SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.build.title"), L.T("maint.build.desc"), buildBtn));
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.oldBuild.title"), OldBuildsDesc(), deleteBtn));
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("selfup.title"), L.F("selfup.desc", SelfUpdater.Version), updBtn));
 
 
             foreach (var it in items)
