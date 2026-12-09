@@ -15,7 +15,7 @@ namespace Kira
     static class SelfUpdater
     {
         // Bump this together with the release tag (release process step).
-        public const string Version = "1.2.5";
+        public const string Version = "1.2.6";
         const string Repo = "MoonYueya/kira-launcher";
         const string UserAgent = "Kira-Launcher";
 
