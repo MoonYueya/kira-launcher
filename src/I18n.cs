@@ -1,0 +1,372 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Kira
+{
+    public static class L
+    {
+        public static string Lang = "zh-CN";
+        static readonly Dictionary<string, string> Zh = new Dictionary<string, string>();
+        static readonly Dictionary<string, string> En = new Dictionary<string, string>();
+
+        static void K(string key, string zh, string en)
+        {
+            Zh[key] = zh;
+            En[key] = en;
+        }
+
+        static L()
+        {
+            K("app.kicker", "GRAND THEFT AUTO VI", "GRAND THEFT AUTO VI");
+            K("app.launcher", "VICE CITY LAUNCHER", "VICE CITY LAUNCHER");
+            K("app.tagline", "为 larp 兼容层打造的 GTA VI 启动器", "A GTA VI launcher built for the larp compatibility layer");
+            K("app.tagline2", "罪恶都市，再次启程。", "Vice City, one more time.");
+            K("window.title", "KIRA · GTA VI 启动器", "KIRA · GTA VI Launcher");
+
+            K("launch.status", "游戏状态", "GAME STATUS");
+            K("launch.refresh", "刷新", "Refresh");
+            K("launch.gameDir", "游戏目录", "GAME FOLDER");
+            K("launch.autoFind", "自动查找", "Auto-find");
+            K("launch.browse", "浏览…", "Browse…");
+            K("launch.findIdle", "尚未定位游戏，请自动查找或手动选择。", "Game not located yet — auto-find or browse.");
+            K("launch.finding", "正在查找游戏目录…", "Looking for the game folder…");
+            K("launch.found", "已找到游戏目录", "Game folder found");
+            K("launch.notFound", "没有找到 game_scarlett_master.exe", "game_scarlett_master.exe not found");
+            K("launch.badgeGame", "游戏文件", "Game files");
+            K("launch.badgeLarp", "larp.exe 构建", "larp.exe build");
+            K("launch.badgeHash", "游戏文件哈希", "Game file hash");
+            K("launch.stateFound", "已找到", "Found");
+            K("launch.stateMissing", "缺失", "Missing");
+            K("launch.stateChecking", "校验中…", "Checking…");
+            K("launch.stateFirst", "首次记录", "Recorded");
+            K("launch.stateMatch", "与记录一致", "Matches record");
+            K("launch.stateChanged", "与记录不同", "Changed");
+            K("launch.start", "启动游戏", "Launch Game");
+            K("launch.startSub", "LAUNCH GRAND THEFT AUTO VI", "LAUNCH GRAND THEFT AUTO VI");
+            K("launch.stop", "停止游戏", "Stop Game");
+            K("launch.stopSub", "STOP THE GAME", "STOP THE GAME");
+            K("launch.ready", "就绪", "Ready");
+            K("launch.running", "运行中", "Running");
+            K("launch.starting", "正在启动…", "Starting…");
+            K("launch.stopping", "正在停止…", "Stopping…");
+            K("launch.exited", "已退出 · 代码 {0}", "Exited · code {0}");
+            K("launch.failed", "启动失败：{0}", "Launch failed: {0}");
+            K("launch.blocked", "已有 larp 实例在运行。", "A larp instance is already running.");
+            K("launch.console", "主机模式", "CONSOLE");
+            K("launch.consoleX", "Series X", "Series X");
+            K("launch.consoleS", "Series S", "Series S");
+            K("launch.skipIntro", "跳过片头", "Skip intro");
+            K("launch.native", "原生键鼠", "Native KB+M");
+            K("launch.minimize", "启动后最小化", "Minimize on launch");
+            K("launch.summary", "{0} FPS · {1} · {2}", "{0} FPS · {1} · {2}");
+            K("launch.budgetAuto", "预算自动", "budget auto");
+            K("launch.recheck", "重新校验", "Re-check");
+            K("launch.record", "记录当前哈希", "Record current hash");
+
+            K("settings.kicker", "SETTINGS", "SETTINGS");
+            K("settings.title", "游戏设置", "Game Settings");
+            K("settings.reset", "恢复默认", "Reset to defaults");
+            K("settings.autosave", "更改即时写入 options.ini 与 kira.json", "Changes are written to options.ini and kira.json");
+            K("settings.saved", "已保存", "Saved");
+            K("tips.quick", "F10 游戏内设置 · F9 性能面板 · F8 帧环截图", "F10 in-game settings · F9 performance overlay · F8 frame ring");
+            K("manifest.label", "源文件清单", "SOURCE FILES");
+            K("manifest.none", "未建立", "Not recorded");
+            K("manifest.recorded", "{0} 文件 · {1}", "{0} files · {1}");
+            K("manifest.ok", "{0} 个文件 · 一致", "{0} files · match");
+            K("manifest.okQuick", "{0} 文件 · 快速一致", "{0} files · quick match");
+            K("manifest.okDeep", "{0} 文件 · 深度一致", "{0} files · deep match");
+            K("manifest.changed", "{0} 文件 · 有改动", "{0} files · changed");
+            K("manifest.checking", "校验中 {0}%", "Checking {0}%");
+            K("manifest.fast", "快速", "Quick");
+            K("manifest.deep", "深度", "Deep");
+            K("manifest.build", "建立", "Record");
+            K("manifest.rebuild", "重建", "Rebuild");
+            K("manifest.cancel", "取消", "Cancel");
+            K("manifest.tipFast", "快速校验：比对文件大小与修改时间，并抽样计算每个文件的哈希（约读取 0.7 GB）。",
+              "Quick check: compare sizes and timestamps and hash samples of each file (~0.7 GB read).");
+            K("manifest.tipDeep", "深度校验：完整读取所有游戏文件并计算 SHA-256（约数百 GB，可能需要数分钟）。",
+              "Deep check: read every game file and compute SHA-256 (hundreds of GB; may take minutes).");
+            K("manifest.confirmDeep", "将完整读取约 {0} 的游戏文件并计算 SHA-256，可能需要数分钟。继续？",
+              "This will read about {0} of game files and compute SHA-256. Continue?");
+            K("manifest.quickDone", "快速校验完成：全部一致", "Quick check complete: all match");
+            K("manifest.deepDone", "深度校验完成：全部一致", "Deep check complete: all match");
+            K("manifest.changedDone", "校验完成：{0} 个文件与清单不同", "Check done: {0} files differ");
+            K("manifest.canceled", "已取消校验", "Check canceled");
+            K("manifest.recordedToast", "已记录游戏源文件清单", "Game source file list recorded");
+            K("tab.general", "常规", "General");
+            K("tab.display", "画面", "Display");
+            K("tab.graphics", "图形", "Graphics");
+            K("tab.input", "输入", "Input");
+            K("tab.performance", "性能", "Performance");
+            K("tab.diagnostics", "诊断", "Diagnostics");
+            K("tab.general.desc", "帧率、流送预算与语言", "Frame rate, stream budget and language");
+            K("tab.display.desc", "分辨率、HDR 与呈现方式", "Resolution, HDR and presentation");
+            K("tab.graphics.desc", "上采样、帧生成与画面细节", "Upscaling, frame generation and detail");
+            K("tab.input.desc", "键鼠、手柄与按键提示", "Mouse, keyboard, gamepad and prompts");
+            K("tab.performance.desc", "编译线程与显存策略", "Compile threads and VRAM policy");
+            K("tab.diagnostics.desc", "日志与崩溃排查", "Logging and crash diagnostics");
+            K("tab.maintenance", "维护", "Maintenance");
+            K("maint.kicker", "MAINTENANCE", "MAINTENANCE");
+            K("maint.title", "清理与维护", "Cleanup & Maintenance");
+            K("tab.maintenance.desc", "清理测试日志、截图与缓存", "Clean test logs, captures and caches");
+            K("maint.item.runLogs", "运行日志", "Run logs");
+            K("maint.item.runLogs.desc", "logs\\ 下的 play.log、错误输出与单次运行日志。", "play.log, error output and per-run logs under logs\\.");
+            K("maint.item.captures", "抓帧截图", "Captures");
+            K("maint.item.captures.desc", "F8/F3 产生的 cap-*、targets-* 目录与 PNG。", "cap-*, targets-* folders and PNGs from F8/F3.");
+            K("maint.item.tests", "测试测量文件", "Test artifacts");
+            K("maint.item.tests.desc", "baseline、clip*、mfg2x、pacing2x、selftest 等测量输出。", "baseline, clip*, mfg2x, pacing2x, selftest measurements.");
+            K("maint.item.cache", "着色器缓存", "Shader cache");
+            K("maint.item.cache.desc", "cache\\ 下的编译结果；删除后下次启动会重新编译，耗时较长。", "Compiled results under cache\\. Removing them means a long recompile next launch.");
+            K("maint.item.launcher", "启动器调试文件", "Launcher debug files");
+            K("maint.item.launcher.desc", "shots\\ 截图、debug.log 与 crash.log。", "shots\\ screenshots, debug.log and crash.log.");
+            K("maint.item.binLogs", "组件日志", "Component logs");
+            K("maint.item.binLogs.desc", "bin\\ 下的 RTXMFG 等日志。", "RTXMFG and other logs under bin\\.");
+            K("maint.scan", "重新扫描", "Rescan");
+            K("maint.tools", "工具", "TOOLS");
+            K("maint.icon.title", "修复 larp.exe 图标", "Repair larp.exe icon");
+            K("maint.icon.desc", "重新编译 larp.exe 会丢失图标；修复会备份原 exe 并写回 VI 图标。",
+              "Rebuilding larp.exe drops its icon; repair backs it up and restores the VI icon.");
+            K("maint.icon.button", "修复", "Repair");
+            K("maint.icon.auto", "启动时自动修复", "Auto-repair on launch");
+            K("maint.icon.autoDesc", "检测到图标缺失时自动写回（游戏未运行时）。",
+              "Write the icon back automatically when missing (game closed).");
+            K("maint.icon.running", "游戏正在运行，请先退出游戏。", "The game is running; exit it first.");
+            K("maint.icon.done", "已写回 VI 图标（原 exe 已备份）", "VI icon written (original exe backed up)");
+            K("maint.icon.fail", "写入图标失败：{0}", "Failed to write the icon: {0}");
+            K("toast.iconFixed", "已自动修复 larp.exe 图标", "larp.exe icon repaired");
+            K("maint.scanning", "正在扫描可清理项目…", "Scanning for cleanable items…");
+            K("maint.measuring", "计算中…", "Calculating…");
+            K("maint.waitCache", "正在计算缓存大小，请稍候…", "Calculating cache size, please wait…");
+            K("maint.clean", "清理选中", "Clean selected");
+            K("maint.cleaning", "正在清理…", "Cleaning…");
+            K("maint.total", "已选 {0} · {1}", "Selected {0} · {1}");
+            K("maint.none", "没有选中任何项目", "Nothing selected");
+            K("maint.confirm", "将删除以下内容，共 {0}：\n\n{1}\n\n此操作不可撤销。继续？",
+              "This will delete the following, {0} in total:\n\n{1}\n\nThis cannot be undone. Continue?");
+            K("maint.cacheWarn", "\n\n注意：删除着色器缓存后，下次启动会重新编译，可能耗时数分钟。",
+              "\n\nNote: after removing the shader cache, the next launch recompiles and may take several minutes.");
+            K("maint.running", "游戏运行时无法清理着色器缓存，请先退出游戏。", "Cannot clean the shader cache while the game is running. Exit the game first.");
+            K("maint.done", "已释放 {0}", "Freed {0}");
+            K("maint.skipped", "部分文件被占用，已跳过。", "Some files were in use and were skipped.");
+            K("maint.files", "{0} 个文件", "{0} files");
+            K("maint.empty", "无可清理内容", "Nothing to clean");
+
+            K("set.frame_rate.label", "帧率上限", "Frame rate cap");
+            K("set.frame_rate.desc", "游戏每秒尝试渲染的帧数。30 是原生稳定值，40/60 需要显卡有富余。写入 options.ini。",
+              "Frames per second the game targets. 30 is the native, stable value; 40/60 need GPU headroom. Written to options.ini.");
+            K("set.stream_budget.label", "流送预算", "Stream budget");
+            K("set.stream_budget.desc", "纹理与几何可用的显存预算（MB）。10 GB 显卡推荐 5500，Series S 用 3977；自动则交给游戏。",
+              "VRAM budget for streamed textures and geometry (MB). 5500 is recommended for 10 GB cards, 3977 for Series S; Auto leaves it to the game.");
+            K("set.reflex_sleep.label", "Reflex 预眠", "Reflex pre-tick sleep");
+            K("set.reflex_sleep.desc", "开启会恢复驱动在帧前的 CPU 睡眠；关闭只跳过这段睡眠，延迟更低。写入 options.ini。",
+              "On restores the driver's pre-tick CPU sleep; Off skips only that sleep for lower latency. Written to options.ini.");
+            K("set.skip_bink.label", "Bink 影片", "Bink movies");
+            K("set.skip_bink.desc", "跳过一次性 Bink 影片；选“全部”连菜单循环背景也跳过（背景会变黑）。",
+              "Skip one-shot Bink movies; All also skips looping menu backgrounds (they go dark).");
+            K("set.game_language.label", "游戏语言", "Game language");
+            K("set.game_language.desc", "游戏内 UI 与字幕语言；“自动”跟随系统。", "In-game UI and subtitle language; Auto follows Windows.");
+
+            K("set.display_mode.label", "显示模式", "Display mode");
+            K("set.display_mode.desc", "无边框全屏更像主机；窗口模式方便切出。", "Borderless fullscreen feels console-like; windowed is easier to alt-tab.");
+            K("set.resolution.label", "输出分辨率", "Output resolution");
+            K("set.resolution.desc", "覆盖输出尺寸；默认沿用游戏设置。3440×1440 与 5120×1440 为原生超宽。",
+              "Override the output size; default uses the game's own. 3440×1440 and 5120×1440 enable native ultrawide.");
+            K("set.hdr.label", "HDR10 输出", "HDR10 output");
+            K("set.hdr.desc", "Windows 开启 HDR 时输出原生 HDR10；SDR 屏幕请关闭。", "Native HDR10 when Windows HDR is on; keep off for SDR displays.");
+            K("set.exposure.label", "曝光补偿", "Exposure");
+            K("set.exposure.desc", "画面亮度偏移（EV）；默认跟随游戏内 F10 设置。", "Brightness offset in EV; default follows the in-game F10 setting.");
+            K("set.perf_overlay.label", "性能面板", "Performance overlay");
+            K("set.perf_overlay.desc", "启动时显示 F9 面板；默认关闭，游戏中按 F9 切换。", "Show the F9 panel at start; off by default, F9 toggles in game.");
+            K("set.no_tearing.label", "禁止撕裂", "Disable tearing");
+            K("set.no_tearing.desc", "呈现等待显示步进，避免生成帧的撕裂带；使用 VRR 时可关闭。",
+              "Present in step with the display to avoid a tear band with generated frames; turn off when using VRR.");
+
+            K("set.upscaler.label", "上采样器", "Upscaler");
+            K("set.upscaler.desc", "DLSS / FSR / DittoSR；默认沿用游戏内 F10 的选择。", "DLSS, FSR or DittoSR; default keeps the in-game F10 setting.");
+            K("set.upscaler_scale.label", "上采样质量", "Upscaler quality");
+            K("set.upscaler_scale.desc", "渲染分辨率占输出的比例。性能最流畅，质量更清晰。", "Render resolution as a share of output; Performance is fastest, Quality is sharper.");
+            K("set.sharpening.label", "锐化", "Sharpening");
+            K("set.sharpening.desc", "上采样后的锐化强度；默认不覆盖游戏设置。", "Sharpening after upscaling; default leaves the game's setting alone.");
+            K("set.frame_generation.label", "帧生成", "Frame generation");
+            K("set.frame_generation.desc", "在真实帧之间插入生成帧，需要上采样；2× 最稳。", "Insert generated frames between real ones; needs an upscaler. 2× is the safe choice.");
+            K("set.frame_generator.label", "帧生成后端", "Frame generator");
+            K("set.frame_generator.desc", "MVFG 是兼容层自带、任意显卡可用；DLSS-G 在 RTX 30 上需要解锁器。",
+              "MVFG is larp's own and works on any GPU; DLSS-G on RTX 30 needs the unlocker.");
+            K("set.fg_backend.label", "DLSS-G 通道", "DLSS-G backend");
+            K("set.fg_backend.desc", "NGX 是兼容层自带通道（推荐）；Streamline 需要额外运行库。",
+              "NGX is larp's own path (recommended); Streamline needs the extra runtime.");
+            K("set.mfg_unlocker.label", "MFG 解锁器", "MFG unlocker");
+            K("set.mfg_unlocker.desc", "在 RTX 30 系列解锁 DLSS 帧生成；需要外部 DLL，未安装请关闭。",
+              "Unlocks DLSS frame generation on RTX 30; needs an external DLL — keep off if not installed.");
+            K("set.texture_detail.label", "纹理细节", "Texture detail");
+            K("set.texture_detail.desc", "整体降低纹理细节等级，显存紧张时使用；默认跟随游戏。",
+              "Lower streamed texture detail globally when VRAM is tight; default follows the game.");
+            K("set.stretch.label", "拉伸画面", "Stretch picture");
+            K("set.stretch.desc", "非 16:9 窗口时拉伸铺满，而不是加黑边。", "Stretch to fill non-16:9 windows instead of letterboxing.");
+
+            K("set.prompts.label", "按键图标", "Button prompts");
+            K("set.prompts.desc", "手柄与键鼠的提示样式；键鼠模式会显示键帽。", "Controller and keyboard prompt style; keyboard mode shows key caps.");
+            K("set.prompt_icons.label", "原生提示图标", "Native prompt icons");
+            K("set.prompt_icons.desc", "按当前设备显示真实按键或鼠标图标；关闭则用兼容层默认图标。",
+              "Show real key and mouse icons for the active device; off uses larp's default icons.");
+            K("set.mouse_sens.label", "鼠标灵敏度", "Mouse sensitivity");
+            K("set.mouse_sens.desc", "鼠标视角灵敏度倍率；默认 1.0。", "Mouse look sensitivity multiplier; default 1.0.");
+            K("set.invert_y.label", "反转 Y 轴", "Invert Y");
+            K("set.invert_y.desc", "上下反转鼠标视角。", "Invert vertical mouse look.");
+            K("set.vehicle_center.label", "车辆镜头回中", "Vehicle auto-center");
+            K("set.vehicle_center.desc", "开：始终回正；智能：停手 1.5 秒后回正；关：保持你留下的角度。",
+              "On: always recenter; Smart: after 1.5 s idle; Off: keep the angle you left.");
+            K("set.keyboard_driving.label", "键盘驾驶", "Keyboard driving");
+            K("set.keyboard_driving.desc", "W/S 油门刹车、A/D 转向；默认跟随游戏布局。",
+              "W/S throttle and brake, A/D steer; default follows the game's layout.");
+            K("set.ds_triggers.label", "DualSense 自适应扳机", "DualSense triggers");
+            K("set.ds_triggers.desc", "为 PS5 手柄启用原生自适应扳机、灯条与震动；没有 PS 手柄时无效。",
+              "Native adaptive triggers, lightbar and haptics for PS5 pads; no effect without one.");
+
+            K("set.preload_threads.label", "管线编译线程", "Pipeline compile threads");
+            K("set.preload_threads.desc", "后台编译着色器的线程数；自动按 CPU 与内存选择。",
+              "Worker threads for background shader compilation; Auto scales with CPU and RAM.");
+            K("set.dstorage_workers.label", "DirectStorage 线程", "DirectStorage workers");
+            K("set.dstorage_workers.desc", "纹理解压线程数；自动按 CPU 与内存选择。", "Texture decompression workers; Auto scales with CPU and RAM.");
+            K("set.dstorage_staging.label", "DirectStorage 暂存", "DirectStorage staging");
+            K("set.dstorage_staging.desc", "NVMe 读取的暂存缓冲；自动使用游戏请求的值。", "Staging buffer for NVMe reads; Auto uses the game's request.");
+            K("set.pipeline_wait.label", "管线等待预算", "Pipeline wait budget");
+            K("set.pipeline_wait.desc", "每帧最多等待多少毫秒来消除着色器卡顿；0 为关闭。",
+              "Max per-frame wait in ms to avoid shader hitches; 0 is off.");
+            K("set.residency.label", "显存驻留优先级", "Residency priority");
+            K("set.residency.desc", "在这台 10 GB 显卡上实测会拖慢模糊通道，建议保持关闭。",
+              "Measured slower on this 10 GB card (blur pass 14→54 ms); keep off.");
+            K("set.copy_merge.label", "复制合并", "Copy merge");
+            K("set.copy_merge.desc", "合并相邻的小复制任务；实验项，默认关闭。", "Merge adjacent small copy runs; experimental, off by default.");
+            K("set.keep_drawn.label", "保留已绘制管线", "Keep drawn pipelines");
+            K("set.keep_drawn.desc", "把上次实际用到的图形管线留在内存，减少首次使用卡顿。",
+              "Keep graphics pipelines that were actually drawn resident to cut first-use hitches.");
+
+            K("set.log_level.label", "日志级别", "Log level");
+            K("set.log_level.desc", "标准只记录信息；详细会加入 larp 调试日志，文件更大。",
+              "Standard logs info; Detailed adds larp debug output and a larger log.");
+            K("set.card_times.label", "GPU 逐通道计时", "Per-pass GPU timings");
+            K("set.card_times.desc", "每帧约多花 1.5 ms；正常游玩建议关闭。", "Costs about 1.5 ms per frame; turn off for normal play.");
+            K("set.dred.label", "DRED 崩溃报告", "DRED reports");
+            K("set.dred.desc", "设备移除时记录出错命令与地址；开销很小，建议开启。",
+              "On a device removal, log the failing command and address. Cheap; recommended on.");
+            K("set.frame_ring.label", "帧环回放", "Frame ring");
+            K("set.frame_ring.desc", "保留最近约 90 帧（约 187 MB 显存），F8 导出截图；正常游玩可关闭。",
+              "Keep the last ~90 frames (~187 MB VRAM) for F8 captures; turn off for normal play.");
+            K("set.diag_preset.label", "诊断预设", "Diagnostics preset");
+            K("set.diag_preset.desc", "一键开启详细日志、DRED 与 GPU 计时，用于排查崩溃。",
+              "One click enables detailed logging, DRED and GPU timings for troubleshooting.");
+
+            K("opt.on", "开", "On");
+            K("opt.off", "关", "Off");
+            K("opt.auto", "自动", "Auto");
+            K("opt.gameDefault", "默认（游戏）", "Default (game)");
+            K("opt.custom", "自定义…", "Custom…");
+            K("opt.apply", "应用", "Apply");
+            K("opt.xbox", "Xbox 图标", "Xbox icons");
+            K("opt.playstation", "PlayStation 图标", "PlayStation icons");
+            K("opt.keys", "键鼠键帽", "Key caps");
+            K("opt.prompts.auto", "自动", "Auto");
+            K("opt.borderless", "无边框全屏", "Borderless");
+            K("opt.windowed", "窗口模式", "Windowed");
+            K("opt.res.1080", "1080p", "1080p");
+            K("opt.res.1440", "1440p", "1440p");
+            K("opt.res.2160", "4K", "4K");
+            K("opt.res.uw", "带鱼屏 3440×1440", "Ultrawide 3440×1440");
+            K("opt.res.uw2", "超宽 5120×1440", "Super ultrawide 5120×1440");
+            K("opt.up.off", "关闭", "Off");
+            K("opt.up.dlss", "DLSS", "DLSS");
+            K("opt.up.fsr", "FSR", "FSR");
+            K("opt.up.dittosr", "DittoSR", "DittoSR");
+            K("opt.scale.native", "原生", "Native");
+            K("opt.scale.ultra", "超质量", "Ultra Quality");
+            K("opt.scale.quality", "质量", "Quality");
+            K("opt.scale.balanced", "均衡", "Balanced");
+            K("opt.scale.performance", "性能", "Performance");
+            K("opt.scale.ultraperf", "超性能", "Ultra Performance");
+            K("opt.sharp.off", "关闭", "Off");
+            K("opt.fg.off", "关闭", "Off");
+            K("opt.fgen.mvfg", "MVFG（推荐）", "MVFG (recommended)");
+            K("opt.fgen.dlss", "DLSS-G", "DLSS-G");
+            K("opt.fgen.fsr", "FSR 帧生成", "FSR frame gen");
+            K("opt.fgen.ditto", "DittoSR", "DittoSR");
+            K("opt.fgb.ngx", "NGX（推荐）", "NGX (recommended)");
+            K("opt.fgb.streamline", "Streamline", "Streamline");
+            K("opt.texture.full", "全细节", "Full");
+            K("opt.texture.one", "降一级", "One level down");
+            K("opt.texture.two", "降两级", "Two levels down");
+            K("opt.vehicle.on", "开", "On");
+            K("opt.vehicle.smart", "智能", "Smart");
+            K("opt.vehicle.off", "关", "Off");
+            K("opt.perf.off", "关闭", "Off");
+            K("opt.perf.mini", "迷你", "Mini");
+            K("opt.perf.medium", "中", "Mid");
+            K("opt.threads.low", "低", "Low");
+            K("opt.threads.medium", "中", "Medium");
+            K("opt.threads.high", "高", "High");
+            K("opt.threads.max", "最高", "Max");
+            K("opt.staging.32", "32 MB", "32 MB");
+            K("opt.staging.64", "64 MB", "64 MB");
+            K("opt.staging.128", "128 MB", "128 MB");
+            K("opt.staging.256", "256 MB", "256 MB");
+            K("opt.log.info", "标准", "Standard");
+            K("opt.log.debug", "详细", "Detailed");
+            K("opt.bink.keep", "保留", "Keep");
+            K("opt.bink.once", "跳过一次性", "One-shot");
+            K("opt.bink.all", "全部跳过", "All");
+            K("opt.lang.auto", "自动（系统）", "Auto (system)");
+            K("opt.lang.en", "English", "English");
+            K("opt.lang.zhCN", "简体中文", "简体中文");
+            K("opt.lang.zhTW", "繁體中文", "繁體中文");
+            K("opt.lang.de", "Deutsch", "Deutsch");
+            K("opt.lang.fr", "Français", "Français");
+            K("opt.lang.es", "Español", "Español");
+            K("opt.lang.it", "Italiano", "Italiano");
+            K("opt.lang.pl", "Polski", "Polski");
+            K("opt.lang.ptBR", "Português (BR)", "Português (BR)");
+            K("opt.lang.ru", "Русский", "Русский");
+            K("opt.lang.tr", "Türkçe", "Türkçe");
+            K("opt.fps30", "30 FPS", "30 FPS");
+            K("opt.fps40", "40 FPS", "40 FPS");
+            K("opt.fps60", "60 FPS", "60 FPS");
+
+            K("toast.saved", "已保存", "Saved");
+            K("toast.reset", "当前页已恢复默认", "Tab defaults restored");
+            K("toast.hashRecorded", "已记录游戏文件哈希", "Game file hash recorded");
+            K("toast.gameFound", "已找到游戏目录", "Game folder found");
+            K("toast.diag", "诊断预设已开启", "Diagnostics preset enabled");
+            K("dialog.browse", "选择包含 game_scarlett_master.exe 的游戏目录", "Select the game folder containing game_scarlett_master.exe");
+            K("dialog.noGame", "没有在该文件夹找到 game_scarlett_master.exe。", "game_scarlett_master.exe was not found in that folder.");
+            K("dialog.error", "出错了", "Something went wrong");
+            K("dialog.notFoundScan", "没有扫描到游戏目录，请手动选择。", "No game folder was found — please browse manually.");
+            K("footer.disclaimer", "非官方启动器 · 与 Rockstar Games 无关 · 仅在本机使用",
+              "Unofficial launcher · not affiliated with Rockstar Games · local use only");
+            K("footer.build", "larp {0}", "larp {0}");
+            K("footer.logs", "日志文件夹", "Log folder");
+            K("footer.openLarp", "打开部署目录", "Open deploy folder");
+            K("common.min", "最小化", "Minimize");
+            K("common.close", "关闭", "Close");
+            K("common.refresh", "刷新", "Refresh");
+        }
+
+        public static string T(string key)
+        {
+            var d = Lang == "en" ? En : Zh;
+            string v;
+            if (d.TryGetValue(key, out v)) return v;
+            if (Zh.TryGetValue(key, out v)) return v;
+            return key;
+        }
+
+        public static string F(string key, params object[] args)
+        {
+            try { return string.Format(T(key), args); }
+            catch { return T(key); }
+        }
+
+        public static bool IsChinese
+        {
+            get { return Lang != "en"; }
+        }
+    }
+}

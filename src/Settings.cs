@@ -1,0 +1,349 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Kira
+{
+    public class ConfigData
+    {
+        public string language = "auto";
+        public string console = "series-x";
+        public Dictionary<string, string> settings = new Dictionary<string, string>();
+        public string gameHash = "";
+        public string gameHashDate = "";
+        public bool minimizeOnLaunch = true;
+        public bool skipIntro = true;
+        public bool nativeInput = true;
+        public bool autoFixIcon = true;
+        public double windowW = 1400;
+        public double windowH = 920;
+    }
+
+    public class OptDef
+    {
+        public string Value;
+        public string LabelKey;
+        public OptDef(string value, string labelKey) { Value = value; LabelKey = labelKey; }
+    }
+
+    public class SettingDef
+    {
+        public string Id;
+        public string Tab;
+        public string Kind;          // combo, toggle, slider, budget, action
+        public string Env;
+        public string Ini;
+        public string Default;
+        public List<OptDef> Options = new List<OptDef>();
+        public string OnValue = "1";
+        public string OffValue = "0";
+        public double Min;
+        public double Max;
+        public double Step;
+        public bool OmitWhenDefault;
+        public string Unit = "";
+        public string NumberFormat = "0.##";
+
+        public string ValueText(string v)
+        {
+            if (Kind == "toggle") return v == OnValue ? L.T("opt.on") : L.T("opt.off");
+            return v;
+        }
+    }
+
+    public class SettingsStore
+    {
+        public readonly string RootDir;
+        public readonly string LarpDir;
+        public readonly string ConfigPath;
+        public readonly string OptionsPath;
+        public readonly ConfigData Config;
+        public readonly List<SettingDef> Defs;
+
+        readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, string> _ini = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        public SettingsStore(string rootDir, string larpDir)
+        {
+            RootDir = rootDir;
+            LarpDir = larpDir;
+            ConfigPath = Path.Combine(rootDir, "kira.json");
+            OptionsPath = Path.Combine(larpDir, "options.ini");
+            Defs = CreateDefs();
+            Config = LoadConfig();
+            _ini = ReadIni(OptionsPath);
+            foreach (var d in Defs)
+            {
+                string v = d.Default;
+                string cfgValue;
+                if (Config.settings != null && Config.settings.TryGetValue(d.Id, out cfgValue) && cfgValue != null)
+                    v = cfgValue;
+                if (d.Ini != null)
+                {
+                    string iniValue;
+                    if (_ini.TryGetValue(d.Ini, out iniValue)) v = iniValue;
+                }
+                if (v == null) v = d.Default;
+                _values[d.Id] = v;
+            }
+        }
+
+        public string Get(string id)
+        {
+            string v;
+            return _values.TryGetValue(id, out v) ? v : "";
+        }
+
+        public SettingDef Def(string id)
+        {
+            foreach (var d in Defs) if (d.Id == id) return d;
+            return null;
+        }
+
+        public void Set(string id, string value)
+        {
+            _values[id] = value;
+        }
+
+        public void ResetTab(string tab)
+        {
+            foreach (var d in Defs)
+                if (d.Tab == tab && d.Kind != "action")
+                    _values[d.Id] = d.Default;
+        }
+
+        public void Save()
+        {
+            SaveOptionsIni();
+            SaveConfig();
+        }
+
+        void SaveOptionsIni()
+        {
+            try
+            {
+                var lines = new List<string>();
+                if (File.Exists(OptionsPath))
+                    lines.AddRange(File.ReadAllLines(OptionsPath, Encoding.UTF8));
+                foreach (var d in Defs)
+                {
+                    if (d.Ini == null) continue;
+                    string val = Get(d.Id);
+                    if (d.Ini == "frame_rate" && val != "30" && val != "40" && val != "60") val = d.Default;
+                    if (d.Ini == "reflex_sleep" && val != "on" && val != "off") val = d.Default;
+                    if (d.Ini == "stream_budget")
+                    {
+                        int n;
+                        if (val != "default" && (!int.TryParse(val, out n) || n < 1)) val = "default";
+                    }
+                    bool found = false;
+                    for (int i = 0; i < lines.Count; i++)
+                    {
+                        string t = lines[i].Trim();
+                        if (t.Length == 0 || t.StartsWith(";") || t.StartsWith("#")) continue;
+                        int eq = t.IndexOf('=');
+                        if (eq <= 0) continue;
+                        if (t.Substring(0, eq).Trim().Equals(d.Ini, StringComparison.OrdinalIgnoreCase))
+                        {
+                            lines[i] = d.Ini + " = " + val;
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) { lines.Add(""); lines.Add(d.Ini + " = " + val); }
+                }
+                File.WriteAllLines(OptionsPath, lines.ToArray(), new UTF8Encoding(true));
+            }
+            catch { }
+        }
+
+        void SaveConfig()
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                sb.Append("{\r\n");
+                sb.Append("  \"language\": ").Append(J(Config.language)).Append(",\r\n");
+                sb.Append("  \"console\": ").Append(J(Config.console)).Append(",\r\n");
+                sb.Append("  \"minimizeOnLaunch\": ").Append(Config.minimizeOnLaunch ? "true" : "false").Append(",\r\n");
+                sb.Append("  \"skipIntro\": ").Append(Config.skipIntro ? "true" : "false").Append(",\r\n");
+                sb.Append("  \"nativeInput\": ").Append(Config.nativeInput ? "true" : "false").Append(",\r\n");
+                sb.Append("  \"autoFixIcon\": ").Append(Config.autoFixIcon ? "true" : "false").Append(",\r\n");
+                sb.Append("  \"gameHash\": ").Append(J(Config.gameHash)).Append(",\r\n");
+                sb.Append("  \"gameHashDate\": ").Append(J(Config.gameHashDate)).Append(",\r\n");
+                sb.Append("  \"windowW\": ").Append(Config.windowW.ToString("0", CultureInfo.InvariantCulture)).Append(",\r\n");
+                sb.Append("  \"windowH\": ").Append(Config.windowH.ToString("0", CultureInfo.InvariantCulture)).Append(",\r\n");
+                sb.Append("  \"settings\": {\r\n");
+                var keys = new List<string>(_values.Keys);
+                keys.Sort(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < keys.Count; i++)
+                {
+                    var d = Def(keys[i]);
+                    if (d != null && d.Ini != null) continue; // options.ini is the source of truth for these
+                    sb.Append("    ").Append(J(keys[i])).Append(": ").Append(J(_values[keys[i]]));
+                    if (i < keys.Count - 1) sb.Append(',');
+                    sb.Append("\r\n");
+                }
+                sb.Append("  }\r\n");
+                sb.Append("}\r\n");
+                File.WriteAllText(ConfigPath, sb.ToString(), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        static string J(string s)
+        {
+            if (s == null) return "null";
+            var sb = new StringBuilder("\"");
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '\\': sb.Append("\\\\"); break;
+                    case '"': sb.Append("\\\""); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < 32) sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        else sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+            return sb.ToString();
+        }
+
+        static ConfigData LoadConfigFile(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return new ConfigData();
+                var ser = new JavaScriptSerializer();
+                var cfg = ser.Deserialize<ConfigData>(File.ReadAllText(path, Encoding.UTF8));
+                if (cfg == null) return new ConfigData();
+                if (cfg.settings == null) cfg.settings = new Dictionary<string, string>();
+                return cfg;
+            }
+            catch { return new ConfigData(); }
+        }
+
+        ConfigData LoadConfig() { return LoadConfigFile(ConfigPath); }
+
+        static Dictionary<string, string> ReadIni(string path)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!File.Exists(path)) return d;
+                foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
+                {
+                    string line = raw;
+                    int semi = line.IndexOf(';'); if (semi >= 0) line = line.Substring(0, semi);
+                    int hash = line.IndexOf('#'); if (hash >= 0) line = line.Substring(0, hash);
+                    line = line.Trim();
+                    if (line.Length == 0) continue;
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    d[line.Substring(0, eq).Trim().ToLowerInvariant()] = line.Substring(eq + 1).Trim().ToLowerInvariant();
+                }
+            }
+            catch { }
+            return d;
+        }
+
+        public static List<SettingDef> CreateDefs()
+        {
+            var list = new List<SettingDef>();
+            list.Add(Combo("frame_rate", "general", null, "frame_rate", "30",
+                O("30", "opt.fps30"), O("40", "opt.fps40"), O("60", "opt.fps60")));
+            list.Add(new SettingDef { Id = "stream_budget", Tab = "general", Kind = "budget", Ini = "stream_budget", Default = "default" });
+            list.Add(new SettingDef { Id = "reflex_sleep", Tab = "general", Kind = "toggle", Ini = "reflex_sleep", Default = "on", OnValue = "on", OffValue = "off" });
+            list.Add(Combo("skip_bink", "general", "LARP_SKIP_BINK", null, "0",
+                O("0", "opt.bink.keep"), O("1", "opt.bink.once"), O("all", "opt.bink.all")));
+            list.Add(Combo("game_language", "general", "LARP_LANGUAGE", null, "auto",
+                O("auto", "opt.lang.auto"), O("en", "opt.lang.en"), O("zh-CN", "opt.lang.zhCN"), O("zh-TW", "opt.lang.zhTW"),
+                O("de", "opt.lang.de"), O("fr", "opt.lang.fr"), O("es", "opt.lang.es"), O("it", "opt.lang.it"),
+                O("pl", "opt.lang.pl"), O("pt-BR", "opt.lang.ptBR"), O("ru", "opt.lang.ru"), O("tr", "opt.lang.tr")));
+
+            list.Add(Combo("display_mode", "display", "LARP_DISPLAY_MODE", null, "borderless",
+                O("borderless", "opt.borderless"), O("windowed", "opt.windowed")));
+            list.Add(Combo("resolution", "display", "LARP_RESOLUTION", null, "",
+                O("", "opt.gameDefault"), O("1920x1080", "opt.res.1080"), O("2560x1440", "opt.res.1440"),
+                O("3840x2160", "opt.res.2160"), O("3440x1440", "opt.res.uw"), O("5120x1440", "opt.res.uw2")));
+            list.Add(Toggle("hdr", "display", "LARP_HDR", "", "1", ""));
+            list.Add(Combo("exposure", "display", "LARP_EXPOSURE", null, "",
+                O("", "opt.gameDefault"), O("-1.0", "-1.0"), O("-0.75", "-0.75"), O("-0.5", "-0.5"), O("-0.25", "-0.25"),
+                O("0", "0.0"), O("0.25", "+0.25"), O("0.5", "+0.5"), O("0.75", "+0.75"), O("1.0", "+1.0")));
+            list.Add(Combo("perf_overlay", "display", "LARP_PERF_OVERLAY", null, "",
+                O("", "opt.gameDefault"), O("off", "opt.perf.off"), O("mini", "opt.perf.mini"), O("medium", "opt.perf.medium")));
+            list.Add(Toggle("no_tearing", "display", "LARP_NO_TEARING", "1", "1", ""));
+
+            list.Add(Combo("upscaler", "graphics", "LARP_UPSCALER", null, "",
+                O("", "opt.gameDefault"), O("off", "opt.up.off"), O("dlss", "opt.up.dlss"), O("fsr", "opt.up.fsr"), O("dittosr", "opt.up.dittosr")));
+            list.Add(Combo("upscaler_scale", "graphics", "LARP_UPSCALER_SCALE", null, "",
+                O("", "opt.gameDefault"), O("native", "opt.scale.native"), O("ultra quality", "opt.scale.ultra"),
+                O("quality", "opt.scale.quality"), O("balanced", "opt.scale.balanced"),
+                O("performance", "opt.scale.performance"), O("ultra performance", "opt.scale.ultraperf")));
+            list.Add(Combo("sharpening", "graphics", "LARP_SHARPENING", null, "",
+                O("", "opt.gameDefault"), O("off", "opt.sharp.off"), O("0.25", "0.25"), O("0.5", "0.5"), O("0.75", "0.75"), O("1", "1.0")));
+            list.Add(Combo("frame_generation", "graphics", "LARP_FRAME_GENERATION", null, "off",
+                O("off", "opt.fg.off"), O("2x", "2×"), O("3x", "3×"), O("4x", "4×"), O("5x", "5×"), O("6x", "6×")));
+            list.Add(Combo("frame_generator", "graphics", "LARP_FRAME_GENERATOR", null, "mvfg",
+                O("mvfg", "opt.fgen.mvfg"), O("dlss", "opt.fgen.dlss"), O("fsr", "opt.fgen.fsr"), O("ditto", "opt.fgen.ditto")));
+            list.Add(Combo("fg_backend", "graphics", "LARP_FG_BACKEND", null, "ngx",
+                O("ngx", "opt.fgb.ngx"), O("streamline", "opt.fgb.streamline")));
+            list.Add(Toggle("mfg_unlocker", "graphics", "LARP_MFG_UNLOCKER", "0", "1", "0"));
+            list.Add(Combo("texture_detail", "graphics", "LARP_TEXTURE_DETAIL", null, "",
+                O("", "opt.gameDefault"), O("full", "opt.texture.full"), O("1 level down", "opt.texture.one"), O("2 levels down", "opt.texture.two")));
+            list.Add(Toggle("stretch", "graphics", "LARP_STRETCH", "0", "1", ""));
+
+            list.Add(Combo("prompts", "input", "LARP_PROMPTS", null, "xbox",
+                O("auto", "opt.prompts.auto"), O("xbox", "opt.xbox"), O("playstation", "opt.playstation"), O("keys", "opt.keys")));
+            list.Add(Toggle("prompt_icons", "input", "LARP_PROMPT_ICONS", "native", "native", "off"));
+            list.Add(new SettingDef { Id = "mouse_sens", Tab = "input", Kind = "slider", Env = "LARP_MOUSE_SENS", Default = "1.0", Min = 0.1, Max = 3, Step = 0.05, OmitWhenDefault = true, Unit = "×", NumberFormat = "0.00" });
+            list.Add(Toggle("invert_y", "input", "LARP_MOUSE_INVERT_Y", "0", "1", ""));
+            list.Add(Combo("vehicle_center", "input", "LARP_VEHICLE_AUTO_CENTER", null, "",
+                O("", "opt.gameDefault"), O("1", "opt.vehicle.on"), O("auto", "opt.vehicle.smart"), O("0", "opt.vehicle.off")));
+            list.Add(Combo("keyboard_driving", "input", "LARP_KEYBOARD_DRIVING", null, "",
+                O("", "opt.gameDefault"), O("1", "opt.on"), O("0", "opt.off")));
+            list.Add(Toggle("ds_triggers", "input", "LARP_DS_TRIGGERS", "1", "1", "0"));
+
+            list.Add(Combo("preload_threads", "performance", "LARP_PRELOAD_THREADS", null, "",
+                O("", "opt.auto"), O("low", "opt.threads.low"), O("medium", "opt.threads.medium"), O("high", "opt.threads.high"), O("max", "opt.threads.max")));
+            list.Add(Combo("dstorage_workers", "performance", "LARP_DSTORAGE_WORKERS", null, "",
+                O("", "opt.auto"), O("4", "4"), O("6", "6"), O("8", "8"), O("12", "12"), O("16", "16"), O("24", "24")));
+            list.Add(Combo("dstorage_staging", "performance", "LARP_DSTORAGE_STAGING_MB", null, "",
+                O("", "opt.auto"), O("32", "opt.staging.32"), O("64", "opt.staging.64"), O("128", "opt.staging.128"), O("256", "opt.staging.256")));
+            list.Add(new SettingDef { Id = "pipeline_wait", Tab = "performance", Kind = "slider", Env = "LARP_PIPELINE_WAIT_MS", Default = "0", Min = 0, Max = 24, Step = 1, OmitWhenDefault = true, Unit = " ms", NumberFormat = "0" });
+            list.Add(Toggle("residency", "performance", "LARP_RESIDENCY_PRIORITY", "0", "1", "0"));
+            list.Add(Toggle("copy_merge", "performance", "LARP_COPY_MERGE", "0", "1", "0"));
+            list.Add(Toggle("keep_drawn", "performance", "LARP_KEEP_DRAWN_PIPELINES", "1", "1", "0"));
+
+            list.Add(Combo("log_level", "diagnostics", "LARP_LOG", null, "info",
+                O("info", "opt.log.info"), O("warn,larp=debug", "opt.log.debug")));
+            list.Add(Toggle("card_times", "diagnostics", "LARP_CARD_TIMES", "1", "1", "0"));
+            list.Add(Toggle("dred", "diagnostics", "LARP_D3D12_DRED", "1", "1", "0"));
+            list.Add(Toggle("frame_ring", "diagnostics", "LARP_FRAME_RING", "1", "1", "0"));
+            list.Add(new SettingDef { Id = "diag_preset", Tab = "diagnostics", Kind = "action", Default = "" });
+            return list;
+        }
+
+        static OptDef O(string value, string label) { return new OptDef(value, label); }
+
+        static SettingDef Combo(string id, string tab, string env, string ini, string def, params OptDef[] opts)
+        {
+            var d = new SettingDef { Id = id, Tab = tab, Kind = "combo", Env = env, Ini = ini, Default = def };
+            d.Options.AddRange(opts);
+            return d;
+        }
+
+        static SettingDef Toggle(string id, string tab, string env, string def, string on, string off)
+        {
+            return new SettingDef { Id = id, Tab = tab, Kind = "toggle", Env = env, Default = def, OnValue = on, OffValue = off };
+        }
+    }
+}

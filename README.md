@@ -1,0 +1,270 @@
+﻿# KIRA · GTA VI 启动器
+
+> 为 **larp** D3D12 兼容层制作的图形启动器。  
+> 界面：**VICE**（GTA6 副城霓虹 / Art Deco）。  
+> 单 exe、无安装器、无后台服务、无遥测；不修改游戏本体。
+
+![主界面](screenshots/vice.png)
+
+---
+
+## 1. 快速开始
+
+1. 保持目录结构不变：`Launcher\` 与 `Larp\` 是兄弟目录。
+2. 双击 `Kira-Launcher.exe`。
+3. 首次运行会自动定位游戏目录（含 `game_scarlett_master.exe` 的文件夹），并写入 `Larp\game-dir.txt`。找不到时用 **浏览…** 手动选择。
+4. 点 **启动游戏**。等价于 `series-x.cmd` / `bin\launch.ps1` 的启动逻辑。
+5. 顶部右侧可切换 **中文 / EN**；选择会记住。
+
+要求：Windows 10/11 x64，.NET Framework 4.8（Win10/11 自带）。不需要安装 .NET SDK。
+
+---
+
+## 2. 功能
+
+### 自动定位游戏
+- 先读 `Larp\game-dir.txt`，再查常见位置，最后后台扫描各磁盘（跳过系统目录、不跟随扫描时的目录联接）。
+- 选中或找到后写回 `game-dir.txt`。
+- 支持手动 **浏览…** 选择。
+
+### 启动 / 停止
+- **启动游戏**：按 `launch.ps1` 的逻辑直接拉起 `Larp\bin\larp.exe`，设置全部 `LARP_*` 环境变量与参数（见 §5）。
+- **停止游戏**：先发关闭窗口请求，数秒后仍不退出才强制结束。
+- 启动器也会检测由 `series-x.cmd` 等外部方式启动的 larp 实例，并显示运行状态。
+- 可选 **启动后最小化**。
+- 游戏运行时，着色器缓存清理会被阻止（文件被占用）。
+
+### 哈希校验
+- **larp.exe 构建**：显示 `BUILD.txt` 中的版本与就绪状态，不做哈希校验（larp.exe 会随构建更新）。
+- **游戏 exe**：首次运行记录哈希；之后每次启动比对，变化时提示并可“记录当前哈希”。
+- **游戏源文件清单**：记录游戏目录下所有文件（含 `data`、`pack` 联接指向的内容）的 SHA-256 清单。
+  - 清单默认包含 109 个文件（当前约 208.6 GB）。
+  - **快速校验**：比对大小/修改时间，并对每个文件抽样哈希（约读取 0.7 GB），几秒完成。
+  - **深度校验**：完整读取全部文件计算 SHA-256（数百 GB，可能数分钟到更久），带进度与取消。
+  - 发现变化时列出不同的文件；可用 **重建** 重新建立基线。
+  - 清单保存在 `Launcher\game-manifest.json`。
+
+### 设置
+- 所有设置即时保存：`options.ini` 中的 3 项写回 `Larp\options.ini`（保留原注释），其余写入 `Launcher\kira.json`。
+- 下一节逐项说明。
+
+### 维护 / 清理
+“维护”页可清理测试与运行残留：
+
+| 项目 | 内容 | 默认 |
+|---|---|---|
+| 运行日志 | `Larp\logs\*.log`、`*.log.err` | 选 |
+| 抓帧截图 | `cap-*`、`targets-*`、`_crop_tmp`、`_zoom_tmp`、PNG | 选 |
+| 测试测量文件 | `baseline.*`、`clip*`、`mfg2x.*`、`pacing2x.*`、`selftest.*` | 选 |
+| 着色器缓存 | `Larp\cache\` 下编译结果（默认不选） | 不选 |
+| 启动器调试文件 | `Launcher\shots\`、`debug.log`、`crash.log` | 选 |
+| 组件日志 | `Larp\bin\*.log`（RTXMFG 等） | 选 |
+
+- **绝不触碰**：`Larp\data\`（存档/设置）、`options.ini`、`cache-shared`。
+- 着色器缓存大小在勾选时才后台计算（可能 50 万+ 文件、数十 GB，需要几秒）。
+- 清理前会确认并列出总大小；删除后无法恢复。
+- 删除着色器缓存后，下次启动会重新编译，耗时较长。
+
+---
+
+## 3. 界面
+
+深色玻璃拟态、霓虹粉/橙、Art Deco、官方 VI 标志与副城日落；左侧启动卡 + 右侧设置面板。
+
+---
+
+## 4. 启动参数与固定环境变量
+
+启动器复刻 `bin\launch.ps1` 的行为：
+
+- 可执行：`Larp\bin\larp.exe`
+- 工作目录：`Larp\`
+- 参数：`run "<游戏目录>\game_scarlett_master.exe" --execute [--console series-s] [--stream-budget <MB>] -- [-skipToIIS]`
+- 清空继承的 `LARP_*` 后设置：
+
+固定：
+```
+LARP_CACHE_DIR=<Larp>\cache
+LARP_DATA_DIR=<Larp>\data
+LARP_DLSS_PATH=<Larp>\bin\dlss
+LARP_FSR_PATH=<Larp>\bin\fsr
+LARP_TRAINER=0
+LARP_BORDERLESS_EXACT=1        （无边框模式时）
+LARP_LAST_INPUT=1              （原生输入时）
+...
+```
+其余按设置写入：`LARP_DISPLAY_MODE`、`LARP_RESOLUTION`、`LARP_HDR`、`LARP_EXPOSURE`、`LARP_UPSCALER`、`LARP_FRAME_GENERATION`、`LARP_PROMPTS`、`LARP_PRELOAD_THREADS` 等。
+
+标准输出写入 `Larp\logs\play.log`，错误输出合并进同一文件。
+
+---
+
+## 5. 设置逐项说明
+
+> “默认（游戏）”表示不写该环境变量，沿用游戏内 F10 或 `settings.ini` 的设置。  
+> 修改在下次启动游戏时生效（游戏内 F10 的部分选项可实时修改）。
+
+### 常规
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 帧率上限 | 30 / 40 / 60 FPS | 写入 `options.ini`。30 是原生稳定值；40/60 需要显卡有余量。 |
+| 流送预算 | 自动 / 数值 MB | 写入 `options.ini`。纹理与几何的显存预算；10 GB 显卡推荐 5500，Series S 用 3977，自动则交给游戏。 |
+| Reflex 预眠 | 开 / 关 | 写入 `options.ini`。开=恢复驱动帧前 CPU 睡眠；关=只跳过这段睡眠，延迟更低。 |
+| Bink 影片 | 保留 / 跳过一次性 / 全部跳过 | `LARP_SKIP_BINK`。全部会连菜单循环背景也跳过（背景变黑）。 |
+| 游戏语言 | 自动 / 12 种语言 | `LARP_LANGUAGE`。游戏内 UI 与字幕语言；自动跟随系统。 |
+
+### 画面
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 显示模式 | 无边框全屏 / 窗口 | `LARP_DISPLAY_MODE`。无边框更像主机；窗口方便切出。 |
+| 输出分辨率 | 默认 / 1080p / 1440p / 4K / 3440×1440 / 5120×1440 | `LARP_RESOLUTION`。覆盖输出尺寸；默认沿用游戏。超宽两项启用原生超宽。 |
+| HDR10 输出 | 开 / 关 | `LARP_HDR`。Windows 开启 HDR 时输出原生 HDR10；SDR 屏幕保持关闭。 |
+| 曝光补偿 | 默认 / -1.0 … +1.0 EV | `LARP_EXPOSURE`。画面亮度偏移；默认跟随游戏内 F10。 |
+| 性能面板 | 默认 / 关 / 迷你 / 中 | `LARP_PERF_OVERLAY`。启动时显示 F9 面板；游戏中 F9 切换。 |
+| 禁止撕裂 | 开 / 关 | `LARP_NO_TEARING`。呈现等待显示步进；使用 VRR 可关闭。 |
+
+### 图形
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 上采样器 | 默认 / 关 / DLSS / FSR / DittoSR | `LARP_UPSCALER`。默认沿用 F10 选择。 |
+| 上采样质量 | 默认 / 原生 / 超质量 / 质量 / 均衡 / 性能 / 超性能 | `LARP_UPSCALER_SCALE`。渲染分辨率占输出的比例；性能最流畅，质量更清晰。 |
+| 锐化 | 默认 / 关 / 0.25 / 0.5 / 0.75 / 1.0 | `LARP_SHARPENING`。默认不覆盖游戏设置。 |
+| 帧生成 | 关 / 2× / 3× / 4× / 5× / 6× | `LARP_FRAME_GENERATION`。需要上采样；2× 最稳。 |
+| 帧生成后端 | MVFG（推荐）/ DLSS-G / FSR / DittoSR | `LARP_FRAME_GENERATOR`。MVFG 任意显卡可用；DLSS-G 在 RTX 30 需要解锁器。 |
+| DLSS-G 通道 | NGX（推荐）/ Streamline | `LARP_FG_BACKEND`。NGX 是兼容层自带通道；Streamline 需要额外运行库。 |
+| MFG 解锁器 | 开 / 关 | `LARP_MFG_UNLOCKER`。RTX 30 解锁 DLSS 帧生成；需要外部 DLL，未安装请关闭。 |
+| 纹理细节 | 默认 / 全细节 / 降一级 / 降两级 | `LARP_TEXTURE_DETAIL`。显存紧张时降低纹理细节。 |
+| 拉伸画面 | 开 / 关 | `LARP_STRETCH`。非 16:9 窗口拉伸铺满而不是加黑边。 |
+
+### 输入
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 按键图标 | 自动 / Xbox / PlayStation / 键鼠键帽 | `LARP_PROMPTS`。按键提示样式。 |
+| 原生提示图标 | 开 / 关 | `LARP_PROMPT_ICONS`。按当前设备显示真实按键/鼠标图标。 |
+| 鼠标灵敏度 | 0.10–3.00× | `LARP_MOUSE_SENS`。默认 1.0。 |
+| 反转 Y 轴 | 开 / 关 | `LARP_MOUSE_INVERT_Y`。上下反转鼠标视角。 |
+| 车辆镜头回中 | 默认 / 开 / 智能 / 关 | `LARP_VEHICLE_AUTO_CENTER`。智能=停手 1.5 秒后回正；关=保持角度。 |
+| 键盘驾驶 | 默认 / 开 / 关 | `LARP_KEYBOARD_DRIVING`。W/S 油门刹车、A/D 转向。 |
+| DualSense 自适应扳机 | 开 / 关 | `LARP_DS_TRIGGERS`。PS5 手柄的自适应扳机、灯条与震动；无 PS 手柄时无效。 |
+
+### 性能
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 管线编译线程 | 自动 / 低 / 中 / 高 / 最高 | `LARP_PRELOAD_THREADS`。后台编译着色器的线程数；自动按 CPU 与内存选择。 |
+| DirectStorage 线程 | 自动 / 4 / 6 / 8 / 12 / 16 / 24 | `LARP_DSTORAGE_WORKERS`。纹理解压线程；自动按 CPU 与内存选择。 |
+| DirectStorage 暂存 | 自动 / 32 / 64 / 128 / 256 MB | `LARP_DSTORAGE_STAGING_MB`。NVMe 读取暂存；自动使用游戏请求值。 |
+| 管线等待预算 | 0–24 ms | `LARP_PIPELINE_WAIT_MS`。每帧最多等待多少毫秒来消除着色器卡顿；0 为关闭。 |
+| 显存驻留优先级 | 开 / 关 | `LARP_RESIDENCY_PRIORITY`。在这台 10 GB 显卡上实测会拖慢模糊通道，建议关闭。 |
+| 复制合并 | 开 / 关 | `LARP_COPY_MERGE`。合并相邻小复制；实验项，默认关闭。 |
+| 保留已绘制管线 | 开 / 关 | `LARP_KEEP_DRAWN_PIPELINES`。把上次实际用到的图形管线留在内存，减少首次使用卡顿。 |
+
+### 诊断
+
+| 设置 | 可选值 | 作用 / 推荐 |
+|---|---|---|
+| 日志级别 | 标准 / 详细 | `LARP_LOG`。详细会加入 larp 调试日志，文件更大、帧时间略增。 |
+| GPU 逐通道计时 | 开 / 关 | `LARP_CARD_TIMES`。每帧约多花 1.5 ms；正常游玩建议关闭。 |
+| DRED 崩溃报告 | 开 / 关 | `LARP_D3D12_DRED`。设备移除时记录出错命令与地址；开销很小，建议开启。 |
+| 帧环回放 | 开 / 关 | `LARP_FRAME_RING`。保留最近约 90 帧（约 187 MB 显存），F8 导出；正常游玩可关闭。 |
+| 诊断预设 | 应用 | 一键打开详细日志、DRED 与 GPU 计时，用于排查崩溃。 |
+
+### 启动卡选项
+
+| 选项 | 作用 |
+|---|---|
+| 主机模式 | Series X 或 Series S；Series S 追加 `--console series-s`。 |
+| 跳过片头 | 追加 `-skipToIIS`，直接进主菜单。 |
+| 原生键鼠 | 启用启动脚本的原生键鼠/原生提示图标整组变量；关闭则回退旧输入路径。 |
+| 启动后最小化 | 启动器自动最小化，把屏幕让给游戏。 |
+
+---
+
+## 6. 文件与配置
+
+```
+Launcher\
+  Kira-Launcher.exe       启动器（图标已嵌入）
+  kira.json               语言、启动模式、哈希记录、其余设置
+  game-manifest.json      游戏源文件清单与哈希
+  options.ini 的 3 项     仍在 Larp\options.ini（与 series-x.cmd 共用）
+  assets\                 背景图、封面、VI 标志、图标
+  fonts\                  Limelight / Bebas Neue（OFL）
+  src\                     C# 与 XAML 界面
+  tools\                  图标工具与恢复脚本
+  build.ps1               构建脚本
+  README.md               本文件
+```
+
+`kira.json` 主要字段：
+```json
+{
+  "language": "zh-CN",
+  "console": "series-x",
+  "minimizeOnLaunch": true,
+  "skipIntro": true,
+  "nativeInput": true,
+  "gameHash": "…",
+  "settings": { "frame_rate": "30", "…": "…" }
+}
+```
+`frame_rate`、`stream_budget`、`reflex_sleep` 以 `Larp\options.ini` 为准，启动器不会把它们写进 `kira.json`。
+
+---
+
+## 7. 图标
+
+- 游戏 exe 本身没有图标资源；启动器使用游戏目录里的官方商店 VI 标志素材生成 `assets\vi-original.ico`，并写入 `Larp\bin\larp.exe`。
+- 原 exe 备份：`Larp\bin\larp.exe.bak-icon-*`。
+larp.exe 被重新编译后图标会丢失，启动器已内置修复：
+- **自动**：启动器检测到 larp.exe 无图标且游戏未运行时，自动备份并写回（维护页可关闭该开关）。
+- **手动**：维护页 → 工具 → 修复 larp.exe 图标。游戏运行时不可用。
+
+也可以用脚本：
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\reapply-icon.ps1
+  ```
+  脚本会备份、写入图标并打印新的 SHA-256。启动器不校验 larp.exe 的哈希，因此重建后无需改任何列表。
+- 启动器 exe 的图标在构建时通过 `/win32icon` 嵌入。
+
+---
+
+## 8. 从源码构建
+
+```powershell
+.\build.ps1
+```
+- 使用 Windows 自带的 .NET Framework 4.8 `csc.exe`，无 NuGet/无额外运行时。
+- `src\Ui.xaml` 作为资源嵌入 exe。
+- 可选自检：
+  ```powershell
+  .\Kira-Launcher.exe --selftest shots\selftest.txt
+  .\Kira-Launcher.exe --manifesttest shots\manifesttest.txt
+  .\Kira-Launcher.exe --scantest shots\scantest.txt
+  .\Kira-Launcher.exe --buildmanifest shots\buildmanifest.txt
+    ```
+- 截图：`--shot <png> --lang zh-CN|en --tab general|...`。
+
+---
+
+## 9. 说明与边界
+
+- 非官方工具，与 Rockstar Games 无关；仅在本机使用。
+- 不含任何游戏文件。请使用你自己合法取得的本机游戏副本；启动器**不提供、也不内置种子/BT 下载游戏文件的功能**。官方信息：<https://www.rockstargames.com/VI>。
+- 图标素材来自本机游戏目录内的官方商店图（`xbs_logo_480.png` 等），仅用于本机启动器图标。
+- 不修改游戏本体；写入仅涉及 `game-dir.txt`、`options.ini`（3 个键）、`Larp\cache` / `Larp\data` 的常规启动目录，以及启动器自己的 `kira.json` / `game-manifest.json`。
+
+---
+
+## 10. 故障排查
+
+| 现象 | 处理 |
+|---|---|
+| 找不到游戏 | 用“浏览…”选择包含 `game_scarlett_master.exe` 的目录；自动扫描会跳过系统目录。 |
+| 启动后立刻退出 | 查看 `Larp\logs\play.log` 与同目录的 `.err`；常见原因是 options.ini 值不合法或显卡驱动问题。 |
+| 缓存清理很慢 | 着色器缓存可能有 50 万+ 文件；大小在勾选时后台计算。清理前请退出游戏。 |
+| 需要 .NET | Windows 10/11 自带 .NET Framework 4.8；精简系统如缺失，安装 4.8 Runtime 即可。 |

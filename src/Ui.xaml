@@ -1,0 +1,878 @@
+﻿<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:Name="Root"
+      Background="#08050F"
+      TextElement.FontFamily="Microsoft YaHei UI"
+      TextOptions.TextFormattingMode="Ideal"
+      TextOptions.TextRenderingMode="ClearType"
+      UseLayoutRounding="True"
+      SnapsToDevicePixels="True">
+  <Grid.Resources>
+    <FontFamily x:Key="DisplayFont">__DISPLAY_FONT__</FontFamily>
+    <FontFamily x:Key="CondFont">__COND_FONT__</FontFamily>
+    <SolidColorBrush x:Key="Ink" Color="#F4E9DC"/>
+    <SolidColorBrush x:Key="Dim" Color="#B9A6BA"/>
+    <SolidColorBrush x:Key="Mute" Color="#8E7C93"/>
+    <SolidColorBrush x:Key="Hair" Color="#1AFFFFFF"/>
+    <LinearGradientBrush x:Key="NeonBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#FF3D8E" Offset="0"/>
+      <GradientStop Color="#FF7A3C" Offset="0.55"/>
+      <GradientStop Color="#FFC46A" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ToggleOn" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#C32A62" Offset="0"/>
+      <GradientStop Color="#D4682E" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBrush" StartPoint="0,0" EndPoint="1,0.35">
+      <GradientStop Color="#FFF8EC" Offset="0"/>
+      <GradientStop Color="#FFD79A" Offset="0.46"/>
+      <GradientStop Color="#FF6FA8" Offset="1"/>
+    </LinearGradientBrush>
+
+    <Style x:Key="Kicker" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource CondFont}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="#D9B98C"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Desc" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.2"/>
+      <Setter Property="Foreground" Value="{StaticResource Mute}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="18"/>
+    </Style>
+
+    <Style x:Key="Glass" TargetType="Border">
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="Background">
+        <Setter.Value>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#E6170E27" Offset="0"/>
+            <GradientStop Color="#D6100A1C" Offset="1"/>
+          </LinearGradientBrush>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush">
+        <Setter.Value>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#59FF6FA8" Offset="0"/>
+            <GradientStop Color="#1FFFFFFF" Offset="0.45"/>
+            <GradientStop Color="#40FFC46A" Offset="1"/>
+          </LinearGradientBrush>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Effect">
+        <Setter.Value>
+          <DropShadowEffect Color="#07000E" BlurRadius="36" ShadowDepth="12" Opacity="0.6"/>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="GhostButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="13,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" CornerRadius="8" Background="#16FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#26FF6FA8"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#88FF8FB8"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#40FF6FA8"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="LinkButton" TargetType="Button">
+      <Setter Property="Foreground" Value="#D9A9C6"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="2,1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#FFFFC46A"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="WindowButton" TargetType="Button">
+      <Setter Property="Foreground" Value="#C9B6C8"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="Transparent" CornerRadius="7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#1FFFFFFF"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource WindowButton}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="Transparent" CornerRadius="7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#D6D22A4A"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TabButton" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Background="Transparent">
+              <Border x:Name="bd" CornerRadius="9" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="13,0"/>
+              <Border x:Name="bar" Height="2" CornerRadius="1" Background="{StaticResource NeonBrush}" VerticalAlignment="Bottom" Margin="12,0" Opacity="0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#12FFFFFF"/>
+                <Setter Property="Foreground" Value="#EFE2D5"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#1CFF6FA8"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#50FF8FB8"/>
+                <Setter Property="Foreground" Value="#FFF2E5D5"/>
+                <Setter TargetName="bar" Property="Opacity" Value="1"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="LangButton" TargetType="RadioButton">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid>
+              <Border x:Name="bd" CornerRadius="7" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#18FFFFFF"/>
+                <Setter Property="Foreground" Value="#F0E4D7"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource NeonBrush}"/>
+                <Setter Property="Foreground" Value="#1B0712"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SegButton" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Width" Value="96"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid>
+              <Border x:Name="bd" CornerRadius="7" Background="Transparent"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#18FFFFFF"/>
+                <Setter Property="Foreground" Value="#F2E7DB"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource NeonBrush}"/>
+                <Setter Property="Foreground" Value="#1B0712"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraToggle" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="46" Height="24" Background="Transparent">
+              <Border x:Name="tr" CornerRadius="12" Background="#2A1B3A" BorderBrush="#4B3558" BorderThickness="1"/>
+              <Ellipse x:Name="kn" Width="18" Height="18" Fill="#B9A6BA" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="tr" Property="Background" Value="{StaticResource ToggleOn}"/>
+                <Setter TargetName="tr" Property="BorderBrush" Value="#88FFD9B0"/>
+                <Setter TargetName="kn" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="kn" Property="Margin" Value="0,0,3,0"/>
+                <Setter TargetName="kn" Property="Fill" Value="#FFFFF6EA"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="tr" Property="BorderBrush" Value="#88FF8FB8"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraSelect" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="30" Height="30" Background="Transparent">
+              <Ellipse x:Name="halo" Width="30" Height="30" Fill="#00FF4C9E"/>
+              <Ellipse x:Name="ring" Width="22" Height="22" Stroke="#55FFFFFF" StrokeThickness="1.3" Fill="#10FFFFFF"/>
+              <Path x:Name="tick" Data="M1,5 L4,8 L10,1" Stroke="#1B0712" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="halo" Property="Fill" Value="#33FF4C9E"/>
+                <Setter TargetName="ring" Property="Fill" Value="{StaticResource NeonBrush}"/>
+                <Setter TargetName="ring" Property="Stroke" Value="#66FFD9B0"/>
+                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ring" Property="Stroke" Value="#AAFF8FB8"/>
+                <Setter TargetName="ring" Property="Fill" Value="#20FF6FA8"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraCombo" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="MinWidth" Value="150"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="bd" CornerRadius="8" Background="#24FFFFFF" BorderBrush="#35FFFFFF" BorderThickness="1"/>
+              <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="12,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+              <Path Data="M0,0 L4,4 L8,0" Stroke="#D9B98C" StrokeThickness="1.4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,12,0"/>
+              <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade" VerticalOffset="6">
+                <Border Background="#F2150D22" BorderBrush="#55FF8FB8" BorderThickness="1" CornerRadius="10"
+                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="320" Margin="0,0,8,8">
+                  <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.55" Color="#000000"/>
+                  </Border.Effect>
+                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel IsItemsHost="True" Margin="4"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#66FF8FB8"/>
+                <Setter TargetName="bd" Property="Background" Value="#30FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#AAFF8FB8"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#E7D9CB"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="ib" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="ib" Property="Background" Value="#30FF6FA8"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="ib" Property="Background" Value="#45FF6FA8"/>
+                      <Setter Property="Foreground" Value="#FFF4E7D8"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraSlider" TargetType="Slider">
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid VerticalAlignment="Center">
+              <Border Height="4" CornerRadius="2" Background="#30FFFFFF"/>
+              <Track x:Name="PART_Track" Orientation="Horizontal" VerticalAlignment="Center">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Border Height="4" CornerRadius="2" Background="{StaticResource NeonBrush}"/>
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent"/>
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="16" Height="16">
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Grid>
+                          <Ellipse Width="16" Height="16" Fill="#33FF8FB8"/>
+                          <Ellipse Width="10" Height="10" Fill="#FFF2DFC8"/>
+                        </Grid>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraText" TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="CaretBrush" Value="#FFC46A"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Background" Value="#24FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#35FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="bd" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#66FF8FB8"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#AAFF8FB8"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="KiraProgress" TargetType="ProgressBar">
+      <Setter Property="Height" Value="3"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Grid>
+              <Border CornerRadius="1.5" Background="#22FFFFFF"/>
+              <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="1.5" Background="{StaticResource NeonBrush}"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="LaunchButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="glow" CornerRadius="17" Background="#FF418F" Opacity="0.42">
+                <Border.Effect><BlurEffect Radius="30"/></Border.Effect>
+              </Border>
+              <Border x:Name="bd" CornerRadius="16">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FF3D8E" Offset="0"/>
+                    <GradientStop Color="#FF8A3C" Offset="0.55"/>
+                    <GradientStop Color="#FFC46A" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Border CornerRadius="15" Margin="1" BorderBrush="#66FFF3E0" BorderThickness="1" Opacity="0.5"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="glow" Property="Opacity" Value="0.68"/>
+                <Setter TargetName="bd" Property="Opacity" Value="0.94"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.82"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.42"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="StopButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="glow" CornerRadius="17" Background="#C41E3E" Opacity="0.4">
+                <Border.Effect><BlurEffect Radius="28"/></Border.Effect>
+              </Border>
+              <Border x:Name="bd" CornerRadius="16">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#8E1330" Offset="0"/>
+                    <GradientStop Color="#C22646" Offset="0.6"/>
+                    <GradientStop Color="#E75B5B" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Border CornerRadius="15" Margin="1" BorderBrush="#55FFD9DD" BorderThickness="1" Opacity="0.45"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="glow" Property="Opacity" Value="0.66"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.85"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Grid Background="Transparent">
+              <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border CornerRadius="4" Background="#55FF8FB8" Width="6" Margin="1,0"/>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False">
+                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                  </RepeatButton>
+                </Track.IncreaseRepeatButton>
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False">
+                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                  </RepeatButton>
+                </Track.DecreaseRepeatButton>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BadgeText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.3"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </Grid.Resources>
+
+  <Grid.RowDefinitions>
+    <RowDefinition Height="48"/>
+    <RowDefinition Height="242"/>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="34"/>
+  </Grid.RowDefinitions>
+
+  <Rectangle Grid.RowSpan="4">
+    <Rectangle.Fill>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#0B0614" Offset="0"/>
+        <GradientStop Color="#100A1E" Offset="0.55"/>
+        <GradientStop Color="#08040F" Offset="1"/>
+      </LinearGradientBrush>
+    </Rectangle.Fill>
+  </Rectangle>
+
+  <Ellipse Grid.Row="2" Width="720" Height="500" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-200,0,0,-160" IsHitTestVisible="False" Opacity="0.7">
+    <Ellipse.Fill>
+      <RadialGradientBrush>
+        <GradientStop Color="#40FF3D8E" Offset="0"/>
+        <GradientStop Color="#00FF3D8E" Offset="1"/>
+      </RadialGradientBrush>
+    </Ellipse.Fill>
+  </Ellipse>
+  <Ellipse Grid.Row="2" Width="560" Height="380" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-40,-130,0" IsHitTestVisible="False" Opacity="0.6">
+    <Ellipse.Fill>
+      <RadialGradientBrush>
+        <GradientStop Color="#3A8B5CF6" Offset="0"/>
+        <GradientStop Color="#008B5CF6" Offset="1"/>
+      </RadialGradientBrush>
+    </Ellipse.Fill>
+  </Ellipse>
+  <Ellipse Grid.Row="2" Width="560" Height="360" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-150" IsHitTestVisible="False" Opacity="0.55">
+    <Ellipse.Fill>
+      <RadialGradientBrush>
+        <GradientStop Color="#2EFF8A3D" Offset="0"/>
+        <GradientStop Color="#00FF8A3D" Offset="1"/>
+      </RadialGradientBrush>
+    </Ellipse.Fill>
+  </Ellipse>
+
+  <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+      <Image Source="__ASSETS__vi-trim.png" Height="22" Margin="0,0,10,0"/>
+      <TextBlock Text="KIRA" FontFamily="{StaticResource DisplayFont}" FontSize="21" Foreground="#F7ECDF" VerticalAlignment="Center"/>
+      <TextBlock Text="L A U N C H E R" FontFamily="{StaticResource CondFont}" FontSize="10" Foreground="#B9A3B9" Margin="10,3,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+
+      <Border Background="#16FFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="9" Padding="2" Margin="0,0,12,0">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="LangZh" GroupName="Lang" Style="{StaticResource LangButton}" Content="中文" IsChecked="True"/>
+          <RadioButton x:Name="LangEn" GroupName="Lang" Style="{StaticResource LangButton}" Content="EN" Margin="2,0,0,0"/>
+        </StackPanel>
+      </Border>
+      <Button x:Name="BtnMin" Style="{StaticResource WindowButton}" Content="—" ToolTip="Minimize"/>
+      <Button x:Name="BtnClose" Style="{StaticResource CloseButton}" Content="✕" ToolTip="Close" Margin="2,0,0,0"/>
+    </StackPanel>
+  </Grid>
+
+  <Grid x:Name="Hero" Grid.Row="1" ClipToBounds="True">
+    <Rectangle Opacity="0.72">
+      <Rectangle.Effect><BlurEffect Radius="12"/></Rectangle.Effect>
+      <Rectangle.Fill>
+        <ImageBrush ImageSource="__ASSETS__hero.jpg" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Top"/>
+      </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle>
+      <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+          <GradientStop Color="#E608040F" Offset="0"/>
+          <GradientStop Color="#B308040F" Offset="0.5"/>
+          <GradientStop Color="#FF08040F" Offset="1"/>
+        </LinearGradientBrush>
+      </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle>
+      <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+          <GradientStop Color="#E608040F" Offset="0"/>
+          <GradientStop Color="#8C08040F" Offset="0.55"/>
+          <GradientStop Color="#0008040F" Offset="1"/>
+        </LinearGradientBrush>
+      </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle>
+      <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#2EFF3D8E" Offset="0"/>
+          <GradientStop Color="#00000000" Offset="0.52"/>
+          <GradientStop Color="#2A6D3CF6" Offset="1"/>
+        </LinearGradientBrush>
+      </Rectangle.Fill>
+    </Rectangle>
+
+    <Canvas HorizontalAlignment="Right" Width="500" Height="242" Margin="0,0,20,0" IsHitTestVisible="False" Opacity="0.5">
+      <Line X1="250" Y1="121" X2="500" Y2="-40" Stroke="#33FFD9A8" StrokeThickness="0.8"/>
+      <Line X1="250" Y1="121" X2="500" Y2="40" Stroke="#33FFD9A8" StrokeThickness="0.8"/>
+      <Line X1="250" Y1="121" X2="500" Y2="121" Stroke="#33FFD9A8" StrokeThickness="0.8"/>
+      <Line X1="250" Y1="121" X2="500" Y2="202" Stroke="#33FFD9A8" StrokeThickness="0.8"/>
+      <Line X1="250" Y1="121" X2="500" Y2="282" Stroke="#33FFD9A8" StrokeThickness="0.8"/>
+      <Line X1="250" Y1="121" X2="380" Y2="-30" Stroke="#22FFD9A8" StrokeThickness="0.7"/>
+      <Line X1="250" Y1="121" X2="460" Y2="-30" Stroke="#22FFD9A8" StrokeThickness="0.7"/>
+      <Line X1="250" Y1="121" X2="380" Y2="272" Stroke="#22FFD9A8" StrokeThickness="0.7"/>
+      <Line X1="250" Y1="121" X2="460" Y2="272" Stroke="#22FFD9A8" StrokeThickness="0.7"/>
+    </Canvas>
+
+    <Grid Margin="44,0,44,0">
+      <StackPanel VerticalAlignment="Center" Margin="0,-8,0,0">
+        <TextBlock x:Name="HeroKicker" Style="{StaticResource Kicker}" FontSize="13.5" Foreground="#E8C89A">GRAND THEFT AUTO VI</TextBlock>
+        <TextBlock x:Name="HeroTitle" Text="KIRA" FontFamily="{StaticResource DisplayFont}" FontSize="82" Foreground="{StaticResource TitleBrush}" Margin="0,-2,0,0">
+          <TextBlock.Effect>
+            <DropShadowEffect Color="#FF2F88" BlurRadius="34" ShadowDepth="0" Opacity="0.5"/>
+          </TextBlock.Effect>
+        </TextBlock>
+        <TextBlock x:Name="HeroSub" FontFamily="{StaticResource CondFont}" FontSize="16" Foreground="#EADFEA" Margin="2,-6,0,0">V I C E   C I T Y   L A U N C H E R</TextBlock>
+        <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+          <Border Width="26" Height="1" Background="#88FFC46A" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <TextBlock x:Name="HeroTagline" FontSize="11.8" Foreground="#C7B4C8" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock x:Name="HeroTagline2" FontSize="11.2" Foreground="#8E7C93" Margin="38,3,0,0"/>
+      </StackPanel>
+
+      <Grid HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-4,26,0">
+        <Ellipse Width="300" Height="300" Opacity="0.55">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Color="#66FF4C9E" Offset="0"/>
+              <GradientStop Color="#00FF4C9E" Offset="1"/>
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+          <Ellipse.Effect><BlurEffect Radius="30"/></Ellipse.Effect>
+        </Ellipse>
+        <Image x:Name="HeroLogo" Source="__ASSETS__vi-trim.png" Height="150" Stretch="Uniform">
+          <Image.Effect>
+            <DropShadowEffect Color="#06000C" BlurRadius="24" ShadowDepth="8" Opacity="0.6"/>
+          </Image.Effect>
+        </Image>
+      </Grid>
+    </Grid>
+  </Grid>
+
+  <Grid Grid.Row="2" Margin="44,18,44,6">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="392"/>
+      <ColumnDefinition Width="20"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <Border x:Name="LaunchCard" Grid.Column="0" Style="{StaticResource Glass}">
+      <Grid Margin="22,14,22,14">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+          <TextBlock x:Name="StatusKicker" Style="{StaticResource Kicker}" Text="游戏状态" VerticalAlignment="Center"/>
+          <Button x:Name="BtnRefresh" Style="{StaticResource GhostButton}" Content="刷新" Height="26" Padding="10,0" HorizontalAlignment="Right" FontSize="10.8"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,9,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Grid Width="64" Height="64" VerticalAlignment="Top" Margin="0,1,14,0">
+            <Rectangle RadiusX="10" RadiusY="10">
+              <Rectangle.Fill>
+                <ImageBrush ImageSource="__ASSETS__cover.jpg" Stretch="UniformToFill"/>
+              </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle RadiusX="10" RadiusY="10" Stroke="#44FFFFFF" StrokeThickness="1"/>
+          </Grid>
+          <StackPanel Grid.Column="1">
+            <TextBlock x:Name="GameDirLabel" Style="{StaticResource Kicker}" FontSize="10.5" Text="游戏目录"/>
+            <TextBlock x:Name="GamePathText" Margin="0,4,0,0" FontSize="11.5" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip=""/>
+            <TextBlock x:Name="FindStatusText" Margin="0,3,0,0" Style="{StaticResource Desc}" FontSize="10.8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <Button x:Name="BtnAutoFind" Style="{StaticResource GhostButton}" Content="自动查找"/>
+              <Button x:Name="BtnBrowse" Style="{StaticResource GhostButton}" Content="浏览…" Margin="8,0,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <StackPanel x:Name="BadgePanel" Grid.Row="2" Margin="0,9,0,0"/>
+
+        <Button x:Name="BtnLaunch" Grid.Row="3" Margin="0,11,0,0" Height="68" Style="{StaticResource LaunchButton}">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Path x:Name="LaunchGlyph" Data="M0,0 L13,7.5 L0,15 Z" Fill="#1B0712" Width="13" Height="15" Stretch="Fill" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <StackPanel>
+              <TextBlock x:Name="LaunchText" Text="启动游戏" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#1B0712"/>
+              <TextBlock x:Name="LaunchSub" Text="LAUNCH GRAND THEFT AUTO VI" FontFamily="{StaticResource CondFont}" FontSize="10" HorizontalAlignment="Center" Opacity="0.66" Margin="0,2,0,0" Foreground="#1B0712"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+
+        <Grid Grid.Row="4" Margin="0,7,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="RunDot" Width="7" Height="7" Fill="#6BE3A2" VerticalAlignment="Center" Margin="0,0,7,0"/>
+            <TextBlock x:Name="RunStatus" Text="就绪" FontSize="11" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock x:Name="ElapsedText" HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource Dim}"/>
+        </Grid>
+
+        <StackPanel Grid.Row="5" Margin="0,9,0,0">
+          <TextBlock x:Name="ConsoleLabel" Style="{StaticResource Kicker}" FontSize="10.5" Text="主机模式"/>
+          <Border Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="10" Padding="3" Margin="0,5,0,0" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="ConsoleX" GroupName="Console" Style="{StaticResource SegButton}" Content="Series X" IsChecked="True"/>
+              <RadioButton x:Name="ConsoleS" GroupName="Console" Style="{StaticResource SegButton}" Content="Series S" Margin="3,0,0,0"/>
+            </StackPanel>
+          </Border>
+
+          <Grid Margin="0,6,0,0">
+            <TextBlock x:Name="SkipIntroLabel" Text="跳过片头" FontSize="11.8" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+            <CheckBox x:Name="OptSkipIntro" Style="{StaticResource KiraToggle}" HorizontalAlignment="Right" IsChecked="True"/>
+          </Grid>
+          <Grid Margin="0,4,0,0">
+            <TextBlock x:Name="NativeLabel" Text="原生键鼠" FontSize="11.8" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+            <CheckBox x:Name="OptNative" Style="{StaticResource KiraToggle}" HorizontalAlignment="Right" IsChecked="True"/>
+          </Grid>
+          <Grid Margin="0,4,0,0">
+            <TextBlock x:Name="MinimizeLabel" Text="启动后最小化" FontSize="11.8" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+            <CheckBox x:Name="OptMinimize" Style="{StaticResource KiraToggle}" HorizontalAlignment="Right" IsChecked="True"/>
+          </Grid>
+        </StackPanel>
+
+        <TextBlock x:Name="SummaryText" Grid.Row="6" Margin="0,8,0,0" Style="{StaticResource Desc}" FontSize="10.6"/>
+      </Grid>
+    </Border>
+
+    <Border x:Name="SettingsCard" Grid.Column="2" Style="{StaticResource Glass}">
+      <Grid Margin="24,17,14,13">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Image Source="__ASSETS__vi-trim.png" Grid.Row="3" Grid.RowSpan="2" Width="300" Opacity="0.05"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,0" Stretch="Uniform" IsHitTestVisible="False"/>
+
+        <Grid Grid.Row="0">
+          <StackPanel>
+            <TextBlock x:Name="SettingsKicker" Style="{StaticResource Kicker}" Text="SETTINGS"/>
+            <TextBlock x:Name="SettingsTitle" Text="游戏设置" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,1,0,0"/>
+          </StackPanel>
+          <Button x:Name="BtnReset" Style="{StaticResource LinkButton}" Content="恢复默认" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+
+        <StackPanel x:Name="TabPanel" Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0"/>
+
+        <TextBlock x:Name="TabDesc" Grid.Row="2" Style="{StaticResource Desc}" Margin="2,7,0,0"/>
+
+        <ScrollViewer x:Name="SettingsScroll" Grid.Row="3" Margin="0,4,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <StackPanel x:Name="SettingsList" Margin="0,0,10,0"/>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="4" Margin="0,6,0,0">
+          <TextBlock x:Name="QuickTipsText" Style="{StaticResource Desc}" FontSize="10.2" Margin="0,0,0,3"/>
+          <Grid>
+            <TextBlock x:Name="AutosaveText" Style="{StaticResource Desc}" FontSize="10.2" VerticalAlignment="Center"/>
+            <TextBlock x:Name="SavedText" HorizontalAlignment="Right" Style="{StaticResource Desc}" FontSize="10.2" Foreground="#7CE0A8" Opacity="0"/>
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+
+  <Grid Grid.Row="3" Margin="44,3,44,9">
+    <TextBlock x:Name="FooterDisclaimer" Style="{StaticResource Desc}" FontSize="10.2" VerticalAlignment="Center"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+      <TextBlock x:Name="FooterBuild" Style="{StaticResource Desc}" FontSize="10.2" VerticalAlignment="Center"/>
+      <Button x:Name="BtnLogs" Style="{StaticResource LinkButton}" Content="日志文件夹" Margin="14,0,0,0" VerticalAlignment="Center"/>
+      <Button x:Name="BtnOpenLarp" Style="{StaticResource LinkButton}" Content="打开部署目录" Margin="12,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+  </Grid>
+
+  <Border x:Name="Toast" Grid.RowSpan="4" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,50"
+          Background="#F2261430" BorderBrush="#66FF8FB8" BorderThickness="1" CornerRadius="20" Padding="18,9" Opacity="0" IsHitTestVisible="False">
+    <TextBlock x:Name="ToastText" Foreground="#FFF2E5D5" FontSize="12"/>
+  </Border>
+</Grid>

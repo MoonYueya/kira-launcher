@@ -1,0 +1,15 @@
+# 运行/构建产物与个人配置
+Kira-Launcher.exe
+dist/
+shots/
+debug.log
+crash.log
+
+# 本机设置与游戏清单（每台机器自动生成）
+kira.json
+game-manifest.json
+game-dir.txt
+
+# 预编译工具二进制（源码保留）
+tools/IconTool.exe
+*.bak-icon-*
