@@ -75,6 +75,9 @@ Kira-Launcher\
 - 安装前确认；解压时**跳过** `data\`、`cache\`、`logs\`、`options.ini`、`game-dir.txt`，存档与设置保留；旧 `larp.exe` 备份为 `larp.exe.bak-update-*`。
 - 游戏运行时不可安装；不校验构建哈希。安装后会为新的 `larp.exe` 补回图标。
 
+### 启动器更新
+维护页 → 工具 → **启动器更新**：从 GitHub（`MoonYueya/kira-launcher`）检查新的正式版 `vX.Y.Z`，确认后下载、替换 `Kira-Launcher.exe` 并自动重启（运行中的 exe 先改名为 `.old`，新实例启动后清理）；字体随包更新。启动时也会静默检查一次，发现新版时右下角提示。失败会弹出具体错误；更新结果在下次启动时提示。版本号唯一来源是 `src/SelfUpdater.cs` 的 `Version` 常量，发版时随 tag 一起更新。
+
 ### 哈希校验
 - **larp.exe 构建**：显示 `BUILD.txt` 中的版本与就绪状态，不做哈希校验（larp.exe 会随构建更新）。
 - **游戏 exe**：首次运行记录哈希；之后每次启动比对，变化时提示并可“记录当前哈希”。

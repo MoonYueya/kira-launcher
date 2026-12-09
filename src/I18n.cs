@@ -153,6 +153,19 @@ namespace Kira
               "Installed {0}. Restart the game; saves and shader cache were kept.");
             K("dl.fail", "操作失败：{0}", "Failed: {0}");
             K("dl.needStop", "游戏正在运行，请先退出游戏再安装。", "The game is running; exit it before installing.");
+            K("selfup.title", "启动器更新", "Launcher update");
+            K("selfup.desc", "当前 KIRA v{0}。从 GitHub 检查正式版，安装后自动重启。",
+              "Current KIRA v{0}. Checks GitHub for stable releases and restarts after installing.");
+            K("selfup.button", "检查更新", "Check for updates");
+            K("selfup.checking", "检查中…", "Checking…");
+            K("selfup.latest", "已是最新版本（KIRA v{0}）", "Up to date (KIRA v{0})");
+            K("selfup.available", "发现启动器新版本 {0}，可在维护页更新。", "Launcher update {0} is available (Maintenance page).");
+            K("selfup.confirm", "当前 KIRA v{0} → 新版本 {1}（{2}）。\n\n下载并安装吗？安装后启动器会自动重启。",
+              "KIRA v{0} → {1} ({2}).\n\nDownload and install? The launcher restarts afterwards.");
+            K("selfup.downloading", "下载更新 {0}%", "Downloading {0}%");
+            K("selfup.fail", "更新失败：{0}", "Update failed: {0}");
+            K("selfup.updated", "已更新到 KIRA {0}", "Updated to KIRA {0}");
+            K("selfup.markerFail", "上次更新未完成，当前仍为 v{0}。", "Last update did not complete; still on v{0}.");
             K("dl.confirmInstall", "未检测到 larp.exe。下载并安装 {0} 的{1}吗？", "No larp.exe found. Download and install {1} of {0}?");
             K("dl.confirmOverwrite", "将覆盖安装 {0} 的{1}：替换 Larp\\bin\\larp.exe 与其他运行时文件，data\\、cache\\ 与 options.ini 保留。继续吗？",
               "Overwrite install of {1} from {0}: replaces Larp\\bin\\larp.exe and the other runtime files; data\\, cache\\ and options.ini are kept. Continue?");

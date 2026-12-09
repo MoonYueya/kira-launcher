@@ -43,6 +43,7 @@ namespace Kira
             string maintTest = null;
             string iconTest = null;
             string dlShot = null;
+            string updateCheck = null;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
@@ -55,6 +56,7 @@ namespace Kira
                 else if (a == "--mainttest" && next != null) { maintTest = next; i++; }
                 else if (a == "--icontest" && next != null) { iconTest = next; i++; }
                 else if (a == "--dlshot" && next != null) { dlShot = next; i++; }
+                else if (a == "--updatecheck" && next != null) { updateCheck = next; i++; }
                 else if (a == "--plan" && next != null) { opts.PlanPath = next; i++; }
                 else if (a == "--lang" && next != null) { opts.ShotLang = next; i++; }
                 else if (a == "--tab" && next != null) { opts.ShotTab = next; i++; }
@@ -70,6 +72,7 @@ namespace Kira
             Dbg(root, "start " + string.Join(" ", args));
             var core = new LauncherCore(root);
             Dbg(root, "core larp=" + core.LarpDir);
+            Dbg(root, "kira v" + SelfUpdater.Version);
 
             if (!string.IsNullOrEmpty(selfTest))
                 return SelfTest.Run(core, selfTest);
@@ -95,6 +98,28 @@ namespace Kira
                 File.WriteAllText(iconTest, (ok ? "ALL PASS" : "FAIL") + "\r\nbackup=" + backup + "\r\n", new System.Text.UTF8Encoding(false));
                 return ok ? 0 : 1;
             }
+            if (!string.IsNullOrEmpty(updateCheck))
+            {
+                var done = new ManualResetEvent(false);
+                SelfUpdater.UpdateInfo found = null;
+                string err = null;
+                SelfUpdater.CheckAsync(delegate(SelfUpdater.UpdateInfo info, string e)
+                {
+                    found = info;
+                    err = e;
+                    done.Set();
+                });
+                done.WaitOne(30000);
+                string text = "current=" + SelfUpdater.Version + "\r\n";
+                if (err != null) text += "error=" + err + "\r\n";
+                else if (found == null) text += "latest=none\r\n";
+                else text += "latest=" + found.Tag + "\r\nasset=" + found.AssetName + "\r\nurl=" + found.AssetUrl + "\r\nsize=" + found.Size + "\r\n";
+                string dir = Path.GetDirectoryName(Path.GetFullPath(updateCheck));
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(updateCheck, text, new System.Text.UTF8Encoding(false));
+                return err != null ? 1 : 0;
+            }
+
             if (!string.IsNullOrEmpty(dlShot))
             {
                 var dlg = new BuildDownloaderWindow(null, core, null);

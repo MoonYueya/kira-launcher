@@ -106,6 +106,8 @@ namespace Kira
         int _tick;
         string _lastFindDir = "";
         bool _shotMode;
+        SelfUpdater.UpdateInfo _pendingUpdate;
+        bool _selfUpChecking;
 
         static readonly string[] Tabs = { "general", "display", "graphics", "input", "performance", "diagnostics", "maintenance" };
 
@@ -404,6 +406,7 @@ namespace Kira
         {
             if (_shotMode) return;
             TryStartIntroAnimation();
+            InitSelfUpdate();
             if (!_gameFound) StartFind();
             RefreshHashes(false);
             _uiTimer = new DispatcherTimer();
@@ -432,6 +435,103 @@ namespace Kira
                 if (_tab == "maintenance") RefreshTab();
             });
             dlg.ShowDialog();
+        }
+
+        void InitSelfUpdate()
+        {
+            bool ok;
+            string last = SelfUpdater.ConsumeMarker(out ok);
+            if (!string.IsNullOrEmpty(last))
+            {
+                if (ok) ToastAt(L.F("selfup.updated", last));
+                else ToastAt(L.F("selfup.markerFail", SelfUpdater.Version));
+            }
+            var timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(4);
+            timer.Tick += delegate
+            {
+                timer.Stop();
+                SelfUpdater.CheckAsync(delegate(SelfUpdater.UpdateInfo info, string err)
+                {
+                    if (info == null) return;
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        _pendingUpdate = info;
+                        ToastAt(L.F("selfup.available", info.Tag));
+                    }));
+                });
+            };
+            timer.Start();
+        }
+
+        void CheckLauncherUpdate(Button btn)
+        {
+            if (_selfUpChecking) return;
+            _selfUpChecking = true;
+            btn.IsEnabled = false;
+            btn.Content = L.T("selfup.checking");
+            SelfUpdater.CheckAsync(delegate(SelfUpdater.UpdateInfo info, string err)
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    _selfUpChecking = false;
+                    btn.IsEnabled = true;
+                    btn.Content = L.T("selfup.button");
+                    if (err != null)
+                    {
+                        MessageBox.Show(this, L.F("selfup.fail", err), L.T("selfup.title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    if (info == null)
+                    {
+                        ToastAt(L.F("selfup.latest", SelfUpdater.Version));
+                        return;
+                    }
+                    _pendingUpdate = info;
+                    string q = L.F("selfup.confirm", SelfUpdater.Version, info.Tag, GameManifestService.FormatSize(info.Size));
+                    if (MessageBox.Show(this, q, L.T("selfup.title"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                        return;
+                    DownloadLauncherUpdate(info, btn);
+                }));
+            });
+        }
+
+        void DownloadLauncherUpdate(SelfUpdater.UpdateInfo info, Button btn)
+        {
+            string safe = Regex.Replace(info.Tag != null ? info.Tag : "latest", "[^A-Za-z0-9._-]", "_");
+            string zip = Path.Combine(Path.GetTempPath(), "kira-selfupdate-" + safe + ".zip");
+            try { if (File.Exists(zip)) File.Delete(zip); } catch { }
+            btn.IsEnabled = false;
+            SelfUpdater.DownloadAsync(info, zip,
+                delegate(int pct, long got, long total)
+                {
+                    Dispatcher.BeginInvoke(new Action(delegate { btn.Content = L.F("selfup.downloading", pct); }));
+                },
+                delegate(string err)
+                {
+                    string prepErr = err;
+                    if (prepErr == null) prepErr = SelfUpdater.PrepareFromZip(zip);
+                    try { File.Delete(zip); } catch { }
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        btn.IsEnabled = true;
+                        btn.Content = L.T("selfup.button");
+                        if (prepErr != null)
+                        {
+                            MessageBox.Show(this, L.F("selfup.fail", prepErr), L.T("selfup.title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+                        string applyErr;
+                        if (SelfUpdater.ApplyAndRestart(info.Tag, out applyErr))
+                        {
+                            Application.Current.Shutdown();
+                        }
+                        else
+                        {
+                            MessageBox.Show(this, L.F("selfup.fail", applyErr), L.T("selfup.title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }
+                    }));
+                });
         }
 
         void TryAutoFixIcon()
@@ -636,7 +736,7 @@ namespace Kira
                 AutosaveText.Text = L.T("settings.autosave");
                 QuickTipsText.Text = L.T("tips.quick");
                 FooterDisclaimer.Text = L.T("footer.disclaimer");
-                FooterBuild.Text = L.F("footer.build", VersionText());
+                FooterBuild.Text = L.F("footer.build", VersionText()) + "  ·  KIRA v" + SelfUpdater.Version;
                 BtnLogs.Content = L.T("footer.logs");
                 BtnOpenLarp.Content = L.T("footer.openLarp");
                 BtnMin.ToolTip = L.T("common.min");
@@ -810,6 +910,12 @@ namespace Kira
             buildBtn.Content = L.T("maint.build.button");
             buildBtn.Click += delegate { OpenBuildDownloader(); };
             SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.build.title"), L.T("maint.build.desc"), buildBtn));
+
+            var updBtn = new Button();
+            updBtn.Style = (Style)_root.Resources["GhostButton"];
+            updBtn.Content = L.T("selfup.button");
+            updBtn.Click += delegate { CheckLauncherUpdate(updBtn); };
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("selfup.title"), L.F("selfup.desc", SelfUpdater.Version), updBtn));
 
 
             foreach (var it in items)
