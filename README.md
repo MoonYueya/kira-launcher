@@ -38,6 +38,7 @@ Kira-Launcher\
 - 同步：
 
   ```powershell
+  git remote add larp-src <larp 仓库路径或 URL>   # 只需一次
   git fetch larp-src agent/vram-clipfix-20261209
   git subtree pull --prefix=larp larp-src agent/vram-clipfix-20261209 --squash
   ```
