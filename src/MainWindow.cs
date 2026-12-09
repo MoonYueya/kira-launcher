@@ -878,18 +878,6 @@ namespace Kira
                 Style = (Style)_root.Resources["Kicker"],
                 Margin = new Thickness(2, 18, 0, 4)
             });
-            var deleteBtn = new Button();
-            deleteBtn.Style = (Style)_root.Resources["GhostButton"];
-            deleteBtn.Content = L.T("maint.oldBuild.button");
-            deleteBtn.Click += delegate { DeleteOldBuilds(); };
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.oldBuild.title"), OldBuildsDesc(), deleteBtn));
-
-            var repairBtn = new Button();
-            repairBtn.Style = (Style)_root.Resources["GhostButton"];
-            repairBtn.Content = L.T("maint.icon.button");
-            repairBtn.Click += delegate { FixLarpIcon(); };
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.title"), L.T("maint.icon.desc"), repairBtn));
-
             var autoToggle = new CheckBox();
             autoToggle.Style = (Style)_root.Resources["KiraToggle"];
             autoToggle.IsChecked = _core.Store.Config.autoFixIcon;
@@ -903,19 +891,32 @@ namespace Kira
                 _core.Store.Config.autoFixIcon = false;
                 _core.Store.Save();
             };
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.auto"), L.T("maint.icon.autoDesc"), autoToggle));
 
-            var buildBtn = new Button();
-            buildBtn.Style = (Style)_root.Resources["GhostButton"];
-            buildBtn.Content = L.T("maint.build.button");
-            buildBtn.Click += delegate { OpenBuildDownloader(); };
-            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.build.title"), L.T("maint.build.desc"), buildBtn));
+            var deleteBtn = new Button();
+            deleteBtn.Style = (Style)_root.Resources["GhostButton"];
+            deleteBtn.Content = L.T("maint.oldBuild.button");
+            deleteBtn.Click += delegate { DeleteOldBuilds(); };
 
             var updBtn = new Button();
             updBtn.Style = (Style)_root.Resources["GhostButton"];
             updBtn.Content = L.T("selfup.button");
             updBtn.Click += delegate { CheckLauncherUpdate(updBtn); };
+
+            var repairBtn = new Button();
+            repairBtn.Style = (Style)_root.Resources["GhostButton"];
+            repairBtn.Content = L.T("maint.icon.button");
+            repairBtn.Click += delegate { FixLarpIcon(); };
+
+            var buildBtn = new Button();
+            buildBtn.Style = (Style)_root.Resources["GhostButton"];
+            buildBtn.Content = L.T("maint.build.button");
+            buildBtn.Click += delegate { OpenBuildDownloader(); };
+
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.auto"), L.T("maint.icon.autoDesc"), autoToggle));
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.oldBuild.title"), OldBuildsDesc(), deleteBtn));
             SettingsList.Children.Add(BuildMaintToolRow(L.T("selfup.title"), L.F("selfup.desc", SelfUpdater.Version), updBtn));
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.title"), L.T("maint.icon.desc"), repairBtn));
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.build.title"), L.T("maint.build.desc"), buildBtn));
 
 
             foreach (var it in items)
