@@ -73,45 +73,6 @@ static class AssetFetcher
         File.Move(tmp, dest);
     }
 
-    static void SaveCroppedJpeg(Image src, string dest, int w, int h)
-    {
-        double target = (double)w / h;
-        double srcAspect = (double)src.Width / src.Height;
-        Rectangle crop;
-        if (srcAspect > target)
-        {
-            int cw = (int)Math.Round(src.Height * target);
-            crop = new Rectangle((src.Width - cw) / 2, 0, cw, src.Height);
-        }
-        else
-        {
-            int ch = (int)Math.Round(src.Width / target);
-            crop = new Rectangle(0, (src.Height - ch) / 2, src.Width, ch);
-        }
-        using (var bmp = new Bitmap(w, h))
-        {
-            using (var g = Graphics.FromImage(bmp))
-            {
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.SmoothingMode = SmoothingMode.HighQuality;
-                g.DrawImage(src, new Rectangle(0, 0, w, h), crop, GraphicsUnit.Pixel);
-            }
-            ImageCodecInfo jpg = null;
-            foreach (var c in ImageCodecInfo.GetImageEncoders())
-                if (c.MimeType == "image/jpeg") { jpg = c; break; }
-            if (jpg != null)
-            {
-                using (var pars = new EncoderParameters(1))
-                {
-                    pars.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 88L);
-                    bmp.Save(dest, jpg, pars);
-                }
-            }
-            else bmp.Save(dest, ImageFormat.Jpeg);
-        }
-    }
-
     static void WriteIco(string pngPath, string icoPath)
     {
         int[] sizes = new int[] { 16, 20, 24, 32, 40, 48, 64, 128, 256 };

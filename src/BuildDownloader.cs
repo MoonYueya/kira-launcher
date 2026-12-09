@@ -44,6 +44,7 @@ class BuildDownloaderWindow : Window
     readonly Action _onInstalled;
     List<Rel> _releases;
     bool _loading;
+    bool _reloadPending;
     string _vendor = "nvidia";
     string _source = "larpcity/larp";
 
@@ -196,7 +197,14 @@ class BuildDownloaderWindow : Window
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         // header: kicker + title + current/source; close on the right
-        var head = new Grid { Margin = new Thickness(26, 22, 18, 4) };
+        var head = new Grid { Margin = new Thickness(26, 22, 18, 4), Background = Brushes.Transparent };
+        head.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == MouseButtonState.Pressed && !IsInteractive(e.OriginalSource))
+            {
+                try { DragMove(); } catch { }
+            }
+        };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titleStack = new StackPanel();
@@ -318,16 +326,23 @@ class BuildDownloaderWindow : Window
 
         shell.Child = root;
         Content = shell;
-        MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource is DependencyObject && e.LeftButton == MouseButtonState.Pressed)
-            {
-                try { DragMove(); } catch { }
-            }
-        };
         UpdateCurrent();
         UpdateVendorButtons();
         UpdateSourcePill();
+    }
+
+    static bool IsInteractive(object src)
+    {
+        var d = src as DependencyObject;
+        int guard = 0;
+        while (d != null && guard++ < 64)
+        {
+            var fe = d as FrameworkElement;
+            if (fe != null && fe.Cursor == Cursors.Hand) return true;
+            if (d is System.Windows.Controls.Primitives.ButtonBase) return true;
+            try { d = VisualTreeHelper.GetParent(d); } catch { return false; }
+        }
+        return false;
     }
 
     void CycleSource()
@@ -456,7 +471,8 @@ class BuildDownloaderWindow : Window
 
     void FetchReleases()
     {
-        if (_loading || _busy) return;
+        if (_busy) return;
+        if (_loading) { _reloadPending = true; return; }
         _loading = true;
         _status.Text = L.T("dl.loading");
         _bar.IsIndeterminate = true;
@@ -481,6 +497,12 @@ class BuildDownloaderWindow : Window
             {
                 _loading = false;
                 _bar.IsIndeterminate = false;
+                if (_reloadPending)
+                {
+                    _reloadPending = false;
+                    FetchReleases();
+                    return;
+                }
                 if (err != null)
                 {
                     _status.Text = L.F("dl.fail", err);
@@ -522,8 +544,16 @@ class BuildDownloaderWindow : Window
                             a.Size = ad.ContainsKey("size") ? Convert.ToInt64(ad["size"]) : 0;
                             if (a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                             {
-                                a.Full = a.Name.IndexOf("FULL", StringComparison.OrdinalIgnoreCase) >= 0;
-                                rel.Assets.Add(a);
+                                if (a.Name.IndexOf("FULL", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    a.Full = true;
+                                    rel.Assets.Add(a);
+                                }
+                                else if (a.Name.IndexOf("UPDATE", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    a.Full = false;
+                                    rel.Assets.Add(a);
+                                }
                             }
                         }
                     }
@@ -531,7 +561,11 @@ class BuildDownloaderWindow : Window
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            _status.Text = L.F("dl.fail", ex.Message);
+            return;
+        }
         _releases = list;
         RenderRows();
     }
@@ -709,7 +743,8 @@ class BuildDownloaderWindow : Window
         if (MessageBox.Show(this, question, L.T("dl.title"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         _busy = true;
-        string zip = Path.Combine(Path.GetTempPath(), "kira-larp-" + rel.Tag + "-" + (a.Full ? "full" : "update") + ".zip");
+        string safeTag = System.Text.RegularExpressions.Regex.Replace(rel.Tag != null ? rel.Tag : "", "[^A-Za-z0-9._-]", "_");
+        string zip = Path.Combine(Path.GetTempPath(), "kira-larp-" + safeTag + "-" + (a.Full ? "full" : "update") + ".zip");
         try { if (File.Exists(zip)) File.Delete(zip); } catch { }
         _status.Text = L.F("dl.downloading", rel.Tag + " · " + kind);
         _bar.Value = 0;
@@ -722,9 +757,11 @@ class BuildDownloaderWindow : Window
         };
         _wc.DownloadFileCompleted += delegate(object s, System.ComponentModel.AsyncCompletedEventArgs e)
         {
+            try { _wc.Dispose(); } catch { }
             if (e.Error != null)
             {
                 _busy = false;
+                try { File.Delete(zip); } catch { }
                 _status.Text = L.F("dl.fail", e.Error.Message);
                 return;
             }
@@ -751,7 +788,15 @@ class BuildDownloaderWindow : Window
                 }));
             });
         };
-        _wc.DownloadFileAsync(new Uri(a.Url), zip);
+        try
+        {
+            _wc.DownloadFileAsync(new Uri(a.Url), zip);
+        }
+        catch (Exception ex)
+        {
+            _busy = false;
+            _status.Text = L.F("dl.fail", ex.Message);
+        }
     }
 
     void Install(string zipPath)
@@ -759,29 +804,34 @@ class BuildDownloaderWindow : Window
         // Zip root is expected to contain the Larp folder (bin\..., data\ untouched).
         // Find the prefix above bin\larp.exe so any top-folder name works.
         string prefix = "";
+        bool zipRootIsBin = false;
         using (var zip = ZipFile.OpenRead(zipPath))
         {
+            bool foundBin = false;
             foreach (var e in zip.Entries)
             {
                 string n = e.FullName.Replace('\\', '/');
                 if (n.EndsWith("bin/larp.exe", StringComparison.OrdinalIgnoreCase))
                 {
                     prefix = n.Substring(0, n.Length - "bin/larp.exe".Length);
+                    foundBin = true;
                     break;
                 }
             }
-            if (prefix.Length == 0)
+            if (!foundBin)
             {
+                // A package whose root is the bin folder itself (bare larp.exe).
                 foreach (var e in zip.Entries)
                 {
                     string n = e.FullName.Replace('\\', '/');
                     if (n.Equals("larp.exe", StringComparison.OrdinalIgnoreCase))
                     {
-                        prefix = "";
+                        zipRootIsBin = true;
                         break;
                     }
                 }
             }
+            string targetDir = zipRootIsBin ? Path.Combine(_core.LarpDir, "bin") : _core.LarpDir;
             // backup current exe
             try
             {
@@ -802,10 +852,11 @@ class BuildDownloaderWindow : Window
                 else rel = n;
                 if (rel.Length == 0) continue;
                 if (rel.IndexOf("..", StringComparison.Ordinal) >= 0) continue;
+                if (rel[0] == '/' || rel[0] == '\\' || rel.IndexOf(':') >= 0) continue;
                 string keep = rel.ToLowerInvariant();
                 if (keep.StartsWith("data/") || keep.StartsWith("cache/") || keep.StartsWith("logs/")) continue;
                 if (keep == "options.ini" || keep == "game-dir.txt") continue;
-                string dest = Path.Combine(_core.LarpDir, rel.Replace('/', '\\'));
+                string dest = Path.Combine(targetDir, rel.Replace('/', '\\'));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest));
                 e.ExtractToFile(dest, true);
             }
