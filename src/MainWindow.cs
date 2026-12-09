@@ -269,12 +269,79 @@ namespace Kira
 
             try
             {
-                var ico = new IconBitmapDecoder(new Uri(Path.Combine(_core.AssetsDir, "vi-original.ico")), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                BitmapFrame best = null;
-                foreach (var f in ico.Frames) if (best == null || f.PixelWidth > best.PixelWidth) best = f;
-                Icon = best;
+                if (File.Exists(Path.Combine(_core.AssetsDir, "vi-original.ico")))
+                {
+                    var ico = new IconBitmapDecoder(new Uri(Path.Combine(_core.AssetsDir, "vi-original.ico")), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                    BitmapFrame best = null;
+                    foreach (var f in ico.Frames) if (best == null || f.PixelWidth > best.PixelWidth) best = f;
+                    Icon = best;
+                }
             }
             catch { }
+            ReloadArtwork();
+            if (!_shotMode && AssetFetcher.NeedsFetch(_core.AssetsDir))
+            {
+                AssetFetcher.EnsureAsync(_core.AssetsDir, delegate
+                {
+                    Dispatcher.BeginInvoke(new Action(ReloadArtwork));
+                });
+            }
+        }
+
+        void ReloadArtwork()
+        {
+            try
+            {
+                string dir = _core.AssetsDir;
+                var logo = LoadImage(Path.Combine(dir, "vi-trim.png"));
+                if (logo != null)
+                {
+                    var t = _root.FindName("TitleLogo") as Image;
+                    if (t != null) t.Source = logo;
+                    var hl = _root.FindName("HeroLogo") as Image;
+                    if (hl != null) hl.Source = logo;
+                    var wm = _root.FindName("Watermark") as Image;
+                    if (wm != null) wm.Source = logo;
+                }
+                var hero = LoadImage(Path.Combine(dir, "hero.jpg"));
+                if (hero != null)
+                {
+                    var bg = _root.FindName("HeroBackdrop") as System.Windows.Shapes.Rectangle;
+                    if (bg != null)
+                        bg.Fill = new ImageBrush(hero) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Center, AlignmentY = AlignmentY.Top };
+                }
+                var cover = LoadImage(Path.Combine(dir, "cover.jpg"));
+                if (cover != null)
+                {
+                    var cv = _root.FindName("CoverArt") as System.Windows.Shapes.Rectangle;
+                    if (cv != null)
+                        cv.Fill = new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+                }
+                if (File.Exists(Path.Combine(dir, "vi-original.ico")))
+                {
+                    var ico = new IconBitmapDecoder(new Uri(Path.Combine(dir, "vi-original.ico")), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                    BitmapFrame best = null;
+                    foreach (var f in ico.Frames) if (best == null || f.PixelWidth > best.PixelWidth) best = f;
+                    Icon = best;
+                }
+            }
+            catch { }
+        }
+
+        static BitmapImage LoadImage(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch { return null; }
         }
 
         T F<T>(string name) where T : class
@@ -356,6 +423,17 @@ namespace Kira
             }
         }
 
+        void OpenBuildDownloader()
+        {
+            var dlg = new BuildDownloaderWindow(this, _core, delegate
+            {
+                BuildBadges();
+                UpdateLaunchUi();
+                if (_tab == "maintenance") RefreshTab();
+            });
+            dlg.ShowDialog();
+        }
+
         void TryAutoFixIcon()
         {
             if (_shotMode || !_core.Store.Config.autoFixIcon) return;
@@ -365,8 +443,10 @@ namespace Kira
                 {
                     if (_core.FindRunningLarp() != null) return;
                     if (!File.Exists(_core.LarpExe)) return;
+                    string icoPath = Path.Combine(_core.AssetsDir, "vi-original.ico");
+                    if (!File.Exists(icoPath)) return;
                     if (IconEmbedder.HasIcon(_core.LarpExe)) return;
-                    IconEmbedder.ApplyIcon(_core.LarpExe, Path.Combine(_core.AssetsDir, "vi-original.ico"));
+                    IconEmbedder.ApplyIcon(_core.LarpExe, icoPath);
                     Dispatcher.BeginInvoke(new Action(delegate { ToastAt(L.T("toast.iconFixed")); }));
                 }
                 catch { }
@@ -390,6 +470,37 @@ namespace Kira
             {
                 MessageBox.Show(this, L.F("maint.icon.fail", ex.Message), L.T("dialog.error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        string OldBuildsDesc()
+        {
+            var files = LarpBuilds.OldBuilds(_core);
+            if (files.Count == 0) return L.T("maint.oldBuild.none");
+            long bytes = 0;
+            foreach (string f in files) { try { bytes += new FileInfo(f).Length; } catch { } }
+            return L.F("maint.oldBuild.desc", files.Count, GameManifestService.FormatSize(bytes));
+        }
+
+        void DeleteOldBuilds()
+        {
+            if (_running || _external || _core.FindRunningLarp() != null)
+            {
+                MessageBox.Show(this, L.T("maint.icon.running"), L.T("dialog.error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var files = LarpBuilds.OldBuilds(_core);
+            if (files.Count == 0) { ToastAt(L.T("maint.oldBuild.none")); return; }
+            long bytes = 0;
+            foreach (string f in files) { try { bytes += new FileInfo(f).Length; } catch { } }
+            string msg = L.F("maint.oldBuild.confirm", files.Count, GameManifestService.FormatSize(bytes));
+            if (MessageBox.Show(this, msg, L.T("dialog.error"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            int n;
+            long freed = LarpBuilds.DeleteOldBuilds(_core, out n);
+            ToastAt(L.F("maint.oldBuild.done", n, GameManifestService.FormatSize(freed)));
+            BuildBadges();
+            if (_tab == "maintenance") RefreshTab();
+            UpdateLaunchUi();
         }
 
         FrameworkElement BuildMaintToolRow(string title, string desc, FrameworkElement control)
@@ -667,6 +778,12 @@ namespace Kira
                 Style = (Style)_root.Resources["Kicker"],
                 Margin = new Thickness(2, 18, 0, 4)
             });
+            var deleteBtn = new Button();
+            deleteBtn.Style = (Style)_root.Resources["GhostButton"];
+            deleteBtn.Content = L.T("maint.oldBuild.button");
+            deleteBtn.Click += delegate { DeleteOldBuilds(); };
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.oldBuild.title"), OldBuildsDesc(), deleteBtn));
+
             var repairBtn = new Button();
             repairBtn.Style = (Style)_root.Resources["GhostButton"];
             repairBtn.Content = L.T("maint.icon.button");
@@ -687,6 +804,12 @@ namespace Kira
                 _core.Store.Save();
             };
             SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.icon.auto"), L.T("maint.icon.autoDesc"), autoToggle));
+
+            var buildBtn = new Button();
+            buildBtn.Style = (Style)_root.Resources["GhostButton"];
+            buildBtn.Content = L.T("maint.build.button");
+            buildBtn.Click += delegate { OpenBuildDownloader(); };
+            SettingsList.Children.Add(BuildMaintToolRow(L.T("maint.build.title"), L.T("maint.build.desc"), buildBtn));
 
 
             foreach (var it in items)
@@ -1743,6 +1866,12 @@ namespace Kira
             {
                 _external = true; _externalPid = existing.Id;
                 UpdateLaunchUi();
+                return;
+            }
+            if (!File.Exists(_core.LarpExe))
+            {
+                if (MessageBox.Show(this, L.T("dialog.larpMissing"), L.T("settings.title"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    OpenBuildDownloader();
                 return;
             }
 

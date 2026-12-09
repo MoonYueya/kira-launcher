@@ -18,6 +18,7 @@ namespace Kira
         public bool skipIntro = true;
         public bool nativeInput = true;
         public bool autoFixIcon = true;
+        public string dlSource = "larpcity/larp";
         public double windowW = 1400;
         public double windowH = 920;
     }

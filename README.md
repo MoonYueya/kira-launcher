@@ -4,8 +4,6 @@
 > 界面：**VICE**（GTA6 副城霓虹 / Art Deco）。  
 > 单 exe、无安装器、无后台服务、无遥测；不修改游戏本体。
 
-![主界面](screenshots/vice.png)
-
 ---
 
 ## 1. 快速开始
@@ -29,7 +27,7 @@ Kira-Launcher\
   src\                    启动器源码（C# / XAML）
   docs\configuration.md   配置参考（实测数字与失效开关）
   larp\                   larp 源码子树（git subtree）
-  assets\ fonts\          界面素材（assets 含 Rockstar 官方商店图）
+  assets\ fonts\          界面素材（assets 首次启动自动从官网下载）
   build.ps1               启动器构建脚本
   larp\bin\launch.ps1     运行时启动脚本（随 larp 子树）
 ```
@@ -45,7 +43,7 @@ Kira-Launcher\
 
   `larp-src` 指向本机 larp 仓库（或换成 GitHub URL）。
 - 对 larp 的改动应先在 larp 仓库完成再 pull 进来；不要在子树里直接改后指望能回流。
-- `larp\` 不含游戏文件，也不含 `target\` 构建产物。`assets\` / `screenshots\` 里的界面素材来自 Rockstar 官方商店图，仅本机使用；公开分发前请替换为自制素材，见 `assets\README.md`。
+- `larp\` 不含游戏文件，也不含 `target\` 构建产物。界面美术（背景海报、VI 标志、图标）不在仓库里：首次启动时启动器自动从 <https://www.rockstargames.com/VI> 下载并缓存在本机 `assets\`，离线时界面以纯色渐变运行。
 
 ---
 
@@ -62,6 +60,20 @@ Kira-Launcher\
 - 启动器也会检测由 `series-x.cmd` 等外部方式启动的 larp 实例，并显示运行状态。
 - 可选 **启动后最小化**。
 - 游戏运行时，着色器缓存清理会被阻止（文件被占用）。
+
+### 获取 / 更新 larp
+
+- 维护页 → **下载 larp 构建**：列出 `larpcity/larp` 的 GitHub Releases（NVIDIA / AMD / Intel Arc，可选测试版），下载 Windows 的 FULL/UPDATE zip 并解压到 `Larp\`。
+- `Larp\bin\larp.exe` 缺失时，点“启动游戏”会提示并打开这个下载窗口。
+- 下载前会明确询问：**覆盖安装**会替换 `Larp\bin\larp.exe` 与其他运行时文件；`data\`、`cache\`、`options.ini` 保留，旧 exe 会备份为 `.bak-update-<时间>`。
+- 不做哈希校验：构建可能来自本地或上游，按版本号与发布渠道判断即可。
+- 维护页 **旧版 larp 构建 → 一键删除** 清理 `bin` 下所有 `larp*.exe` 与 `.exe.bak-*`（本机约 1.4 GB），不动 `data` / `cache` / `options.ini`。
+
+### 下载 larp 构建
+维护页 → 工具 → **下载 larp 构建**：列出 GitHub Releases（默认最新稳定版），按显卡厂商（NVIDIA / AMD / Intel Arc）筛选，提供**完整包 FULL**与**更新包 UPDATE**，下载并自动安装到 `Larp\`。
+- 下载源可在对话框内点击切换：默认 `larpcity/larp`，可切到 `MoonYueya/larp`（自己的构建）。
+- 安装前确认；解压时**跳过** `data\`、`cache\`、`logs\`、`options.ini`、`game-dir.txt`，存档与设置保留；旧 `larp.exe` 备份为 `larp.exe.bak-update-*`。
+- 游戏运行时不可安装；不校验构建哈希。安装后会为新的 `larp.exe` 补回图标。
 
 ### 哈希校验
 - **larp.exe 构建**：显示 `BUILD.txt` 中的版本与就绪状态，不做哈希校验（larp.exe 会随构建更新）。
@@ -227,7 +239,7 @@ Launcher\
   options.ini 的 3 项     仍在 Larp\options.ini（与 series-x.cmd 共用）
   larp\                   larp 源码子树（subtree，含 bin\launch.ps1）
   docs\configuration.md   配置项参考与实测结论
-  assets\                 背景图、封面、VI 标志、图标
+  assets\                 首启自动下载的官方素材（仓库不含）
   fonts\                  Limelight / Bebas Neue（OFL）
   src\                     C# 与 XAML 界面
   tools\                  图标工具与恢复脚本
@@ -253,7 +265,7 @@ Launcher\
 
 ## 7. 图标
 
-- 游戏 exe 本身没有图标资源；启动器使用游戏目录里的官方商店 VI 标志素材生成 `assets\vi-original.ico`，并写入 `Larp\bin\larp.exe`。
+- 游戏 exe 本身没有图标资源；启动器用首次启动时从 <https://www.rockstargames.com/VI> 下载的官方 VI 标志自动生成 `assets\vi-original.ico`，并写入 `Larp\bin\larp.exe`。
 - 原 exe 备份：`Larp\bin\larp.exe.bak-icon-*`。
 larp.exe 被重新编译后图标会丢失，启动器已内置修复：
 - **自动**：启动器检测到 larp.exe 无图标且游戏未运行时，自动备份并写回（维护页可关闭该开关）。

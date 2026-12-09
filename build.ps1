@@ -18,7 +18,9 @@ $refs = @(
     (Join-Path $fw 'System.Xml.dll'),
     (Join-Path $fw 'System.Drawing.dll'),
     (Join-Path $fw 'System.Windows.Forms.dll'),
-    (Join-Path $fw 'System.Web.Extensions.dll')
+    (Join-Path $fw 'System.Web.Extensions.dll'),
+    (Join-Path $fw 'System.IO.Compression.dll'),
+    (Join-Path $fw 'System.IO.Compression.FileSystem.dll')
 )
 
 $refArgs = @()
@@ -28,10 +30,11 @@ $srcs = Get-ChildItem (Join-Path $root 'src\*.cs') | ForEach-Object { $_.FullNam
 $cscArgs = @(
     '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001',
     ('/out:' + $out),
-    ('/win32icon:' + $ico),
     ('/win32manifest:' + $manifest),
     ('/resource:' + $xaml + ',Ui.xaml')
-) + $refArgs + $srcs
+)
+if (Test-Path $ico) { $cscArgs += ('/win32icon:' + $ico) }
+$cscArgs += $refArgs + $srcs
 
 & $csc @cscArgs
 if ($LASTEXITCODE -ne 0) {

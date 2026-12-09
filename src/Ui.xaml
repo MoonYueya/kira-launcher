@@ -627,7 +627,7 @@
 
   <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-      <Image Source="__ASSETS__vi-trim.png" Height="22" Margin="0,0,10,0"/>
+      <Image x:Name="TitleLogo" Height="22" Margin="0,0,10,0"/>
       <TextBlock Text="KIRA" FontFamily="{StaticResource DisplayFont}" FontSize="21" Foreground="#F7ECDF" VerticalAlignment="Center"/>
       <TextBlock Text="L A U N C H E R" FontFamily="{StaticResource CondFont}" FontSize="10" Foreground="#B9A3B9" Margin="10,3,0,0" VerticalAlignment="Center"/>
     </StackPanel>
@@ -645,11 +645,8 @@
   </Grid>
 
   <Grid x:Name="Hero" Grid.Row="1" ClipToBounds="True">
-    <Rectangle Opacity="0.72">
+    <Rectangle x:Name="HeroBackdrop" Opacity="0.72">
       <Rectangle.Effect><BlurEffect Radius="12"/></Rectangle.Effect>
-      <Rectangle.Fill>
-        <ImageBrush ImageSource="__ASSETS__hero.jpg" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Top"/>
-      </Rectangle.Fill>
     </Rectangle>
     <Rectangle>
       <Rectangle.Fill>
@@ -717,7 +714,7 @@
           </Ellipse.Fill>
           <Ellipse.Effect><BlurEffect Radius="30"/></Ellipse.Effect>
         </Ellipse>
-        <Image x:Name="HeroLogo" Source="__ASSETS__vi-trim.png" Height="150" Stretch="Uniform">
+        <Image x:Name="HeroLogo" Height="150" Stretch="Uniform">
           <Image.Effect>
             <DropShadowEffect Color="#06000C" BlurRadius="24" ShadowDepth="8" Opacity="0.6"/>
           </Image.Effect>
@@ -757,11 +754,7 @@
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
           <Grid Width="64" Height="64" VerticalAlignment="Top" Margin="0,1,14,0">
-            <Rectangle RadiusX="10" RadiusY="10">
-              <Rectangle.Fill>
-                <ImageBrush ImageSource="__ASSETS__cover.jpg" Stretch="UniformToFill"/>
-              </Rectangle.Fill>
-            </Rectangle>
+            <Rectangle x:Name="CoverArt" RadiusX="10" RadiusY="10" Fill="#221830"/>
             <Rectangle RadiusX="10" RadiusY="10" Stroke="#44FFFFFF" StrokeThickness="1"/>
           </Grid>
           <StackPanel Grid.Column="1">
@@ -832,7 +825,7 @@
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Image Source="__ASSETS__vi-trim.png" Grid.Row="3" Grid.RowSpan="2" Width="300" Opacity="0.05"
+        <Image x:Name="Watermark" Grid.Row="3" Grid.RowSpan="2" Width="300" Opacity="0.05"
                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,0" Stretch="Uniform" IsHitTestVisible="False"/>
 
         <Grid Grid.Row="0">

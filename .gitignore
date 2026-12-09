@@ -17,3 +17,5 @@ tools/IconTool.exe
 # 本地测试产物
 devtest/
 plan.txt
+assets/
+screenshots/

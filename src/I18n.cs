@@ -133,6 +133,29 @@ namespace Kira
             K("maint.icon.running", "游戏正在运行，请先退出游戏。", "The game is running; exit it first.");
             K("maint.icon.done", "已写回 VI 图标（原 exe 已备份）", "VI icon written (original exe backed up)");
             K("maint.icon.fail", "写入图标失败：{0}", "Failed to write the icon: {0}");
+            K("maint.build.title", "下载 larp 构建", "Download larp builds");
+            K("maint.build.desc", "从 larpcity/larp 的 GitHub Releases 获取 Windows 构建；更新包保留存档与缓存。",
+              "Fetch Windows builds from larpcity/larp GitHub Releases; UPDATE keeps saves and cache.");
+            K("maint.build.button", "打开", "Open");
+            K("dl.title", "下载 larp 构建", "Download larp builds");
+            K("dl.current", "当前构建：{0}", "Current build: {0}");
+            K("dl.pre", "测试版", "Pre-release");
+            K("dl.source", "下载源：{0}（点击切换）", "Source: {0} (click to switch)");
+            K("dl.latest", "最新", "Latest");
+            K("dl.refresh", "刷新", "Refresh");
+            K("dl.loading", "正在获取版本列表…", "Loading releases…");
+            K("dl.empty", "没有可用的构建。", "No builds available.");
+            K("dl.full", "完整包", "FULL");
+            K("dl.update", "更新包", "UPDATE");
+            K("dl.downloading", "正在下载 {0}", "Downloading {0}");
+            K("dl.installing", "正在解压安装…", "Extracting…");
+            K("dl.done", "已安装 {0}。重启游戏后生效，存档与着色器缓存已保留。",
+              "Installed {0}. Restart the game; saves and shader cache were kept.");
+            K("dl.fail", "操作失败：{0}", "Failed: {0}");
+            K("dl.needStop", "游戏正在运行，请先退出游戏再安装。", "The game is running; exit it before installing.");
+            K("dl.confirmInstall", "未检测到 larp.exe。下载并安装 {0} 的{1}吗？", "No larp.exe found. Download and install {1} of {0}?");
+            K("dl.confirmOverwrite", "将覆盖安装 {0} 的{1}：替换 Larp\\bin\\larp.exe 与其他运行时文件，data\\、cache\\ 与 options.ini 保留。继续吗？",
+              "Overwrite install of {1} from {0}: replaces Larp\\bin\\larp.exe and the other runtime files; data\\, cache\\ and options.ini are kept. Continue?");
             K("toast.iconFixed", "已自动修复 larp.exe 图标", "larp.exe icon repaired");
             K("maint.scanning", "正在扫描可清理项目…", "Scanning for cleanable items…");
             K("maint.measuring", "计算中…", "Calculating…");
@@ -347,6 +370,16 @@ namespace Kira
             K("dialog.noGame", "没有在该文件夹找到 game_scarlett_master.exe。", "game_scarlett_master.exe was not found in that folder.");
             K("dialog.error", "出错了", "Something went wrong");
             K("dialog.notFoundScan", "没有扫描到游戏目录，请手动选择。", "No game folder was found — please browse manually.");
+            K("dialog.larpMissing", "缺少 larp 运行时（Larp\\bin\\larp.exe）。现在打开 larp 构建下载吗？",
+              "The larp runtime is missing (Larp\\bin\\larp.exe). Open the larp build downloader now?");
+
+            K("maint.oldBuild.title", "旧版 larp 构建", "Old larp builds");
+            K("maint.oldBuild.desc", "bin 下有 {0} 个 larp 构建/备份，共 {1}", "{0} larp builds/backups in bin, {1} in all");
+            K("maint.oldBuild.none", "没有可删除的旧构建", "No old builds to delete");
+            K("maint.oldBuild.button", "一键删除", "Delete all");
+            K("maint.oldBuild.confirm", "将删除 bin 下 {0} 个 larp 构建/备份，共 {1}；data、cache 与 options.ini 不受影响。继续？",
+              "This deletes {0} larp builds/backups in bin, {1} in all; data, cache and options.ini are untouched. Continue?");
+            K("maint.oldBuild.done", "已删除 {0} 个文件，释放 {1}", "Deleted {0} files, freed {1}");
             K("footer.disclaimer", "非官方启动器 · 与 Rockstar Games 无关 · 仅在本机使用",
               "Unofficial launcher · not affiliated with Rockstar Games · local use only");
             K("footer.build", "larp {0}", "larp {0}");

@@ -213,7 +213,15 @@ Kira-Launcher.exe（本仓库）
 
 ---
 
-## 8. 启动器设置 → 变量对照
+## 8. 运行时获取与更新
+
+- 维护页 **下载 larp 构建** 直接查询 `larpcity/larp` 的 GitHub Releases，列出 NVIDIA / AMD / Intel Arc 的 Windows FULL/UPDATE zip；`Larp\bin\larp.exe` 缺失时点“启动游戏”也会转到这个窗口。
+- 安装语义：解压覆盖到 `Larp\`，替换 `bin\larp.exe` 与运行时文件；`data\`、`cache\`、`options.ini` 保留。下载前会询问是否覆盖安装。
+- 不做哈希校验：构建可能来自本地或上游，按版本号与发布渠道判断。
+- **旧版 larp 构建 → 一键删除**：删除 `bin` 下 `larp*.exe` 与 `.exe.bak-*`（本机约 1.4 GB），不碰存档与缓存。
+- 发布新版时不需要改启动器：它实时读取 GitHub Releases 列表。
+
+## 9. 启动器设置 → 变量对照
 
 | kira 设置 id | 写入目标 | 说明 |
 |---|---|---|

@@ -42,6 +42,7 @@ namespace Kira
             string buildManifest = null;
             string maintTest = null;
             string iconTest = null;
+            string dlShot = null;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
@@ -53,6 +54,7 @@ namespace Kira
                 else if (a == "--buildmanifest" && next != null) { buildManifest = next; i++; }
                 else if (a == "--mainttest" && next != null) { maintTest = next; i++; }
                 else if (a == "--icontest" && next != null) { iconTest = next; i++; }
+                else if (a == "--dlshot" && next != null) { dlShot = next; i++; }
                 else if (a == "--plan" && next != null) { opts.PlanPath = next; i++; }
                 else if (a == "--lang" && next != null) { opts.ShotLang = next; i++; }
                 else if (a == "--tab" && next != null) { opts.ShotTab = next; i++; }
@@ -93,6 +95,15 @@ namespace Kira
                 File.WriteAllText(iconTest, (ok ? "ALL PASS" : "FAIL") + "\r\nbackup=" + backup + "\r\n", new System.Text.UTF8Encoding(false));
                 return ok ? 0 : 1;
             }
+            if (!string.IsNullOrEmpty(dlShot))
+            {
+                var dlg = new BuildDownloaderWindow(null, core, null);
+                string dir = Path.GetDirectoryName(Path.GetFullPath(dlShot));
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                dlg.RenderForShot(dlShot);
+                return 0;
+            }
+
             if (!string.IsNullOrEmpty(buildManifest))
             {
                 string g = core.QuickFindGame();
