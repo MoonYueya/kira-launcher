@@ -1019,7 +1019,7 @@ namespace Kira
                 tb.Width = 78;
                 tb.Margin = new Thickness(10, 0, 4, 0);
                 tb.IsEnabled = !isAuto;
-                tb.Text = isAuto ? "5500" : cur;
+                tb.Text = isAuto ? "4800" : cur;
                 var mb = new TextBlock
                 {
                     Text = "MB",
@@ -1039,7 +1039,7 @@ namespace Kira
                     if (_filling) return;
                     tb.IsEnabled = true;
                     int n;
-                    if (!int.TryParse(tb.Text, out n) || n < 256) { n = 5500; tb.Text = "5500"; }
+                    if (!int.TryParse(tb.Text, out n) || n < 256) { n = 4800; tb.Text = "4800"; }
                     ApplySetting(local, n.ToString(CultureInfo.InvariantCulture));
                 };
                 tb.TextChanged += delegate

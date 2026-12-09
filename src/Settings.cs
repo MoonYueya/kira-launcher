@@ -319,15 +319,17 @@ namespace Kira
             list.Add(Combo("dstorage_staging", "performance", "LARP_DSTORAGE_STAGING_MB", null, "",
                 O("", "opt.auto"), O("32", "opt.staging.32"), O("64", "opt.staging.64"), O("128", "opt.staging.128"), O("256", "opt.staging.256")));
             list.Add(new SettingDef { Id = "pipeline_wait", Tab = "performance", Kind = "slider", Env = "LARP_PIPELINE_WAIT_MS", Default = "0", Min = 0, Max = 24, Step = 1, OmitWhenDefault = true, Unit = " ms", NumberFormat = "0" });
+            list.Add(new SettingDef { Id = "memcheck_ttl", Tab = "performance", Kind = "slider", Env = "LARP_MEMCHECK_TTL_MS", Default = "1000", Min = 0, Max = 5000, Step = 250, Unit = " ms", NumberFormat = "0" });
+            list.Add(Toggle("retire_thread", "performance", "LARP_RETIRE_THREAD", "1", "1", "0"));
             list.Add(Toggle("residency", "performance", "LARP_RESIDENCY_PRIORITY", "0", "1", "0"));
             list.Add(Toggle("copy_merge", "performance", "LARP_COPY_MERGE", "0", "1", "0"));
             list.Add(Toggle("keep_drawn", "performance", "LARP_KEEP_DRAWN_PIPELINES", "1", "1", "0"));
 
             list.Add(Combo("log_level", "diagnostics", "LARP_LOG", null, "info",
                 O("info", "opt.log.info"), O("warn,larp=debug", "opt.log.debug")));
-            list.Add(Toggle("card_times", "diagnostics", "LARP_CARD_TIMES", "1", "1", "0"));
+            list.Add(Toggle("card_times", "diagnostics", "LARP_CARD_TIMES", "0", "1", "0"));
             list.Add(Toggle("dred", "diagnostics", "LARP_D3D12_DRED", "1", "1", "0"));
-            list.Add(Toggle("frame_ring", "diagnostics", "LARP_FRAME_RING", "1", "1", "0"));
+            list.Add(Toggle("frame_ring", "diagnostics", "LARP_FRAME_RING", "0", "1", "0"));
             list.Add(new SettingDef { Id = "diag_preset", Tab = "diagnostics", Kind = "action", Default = "" });
             return list;
         }

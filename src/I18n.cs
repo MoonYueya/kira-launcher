@@ -233,11 +233,18 @@ namespace Kira
             K("set.pipeline_wait.label", "管线等待预算", "Pipeline wait budget");
             K("set.pipeline_wait.desc", "每帧最多等待多少毫秒来消除着色器卡顿；0 为关闭。",
               "Max per-frame wait in ms to avoid shader hitches; 0 is off.");
+            K("set.memcheck_ttl.label", "内存检查缓存", "Memory check cache");
+            K("set.memcheck_ttl.desc", "原生输入模块缓存 VirtualQuery 结果的时间。实测 1000 ms 把 HLE 钩子从 594 降到 150 ms/5 s；0 为每次都查询。",
+              "How long native input modules cache VirtualQuery answers. Measured 1000 ms cut HLE hooks from 594 to 150 ms per 5 s; 0 queries every time.");
+            K("set.retire_thread.label", "后台回收线程", "Background retire thread");
+            K("set.retire_thread.desc", "在 larp-retire 线程释放退役资源。实测把最长的同步释放从 168 ms 降到 7 ms；关闭仅用于 A/B。",
+              "Drops retired resources on the larp-retire thread. Measured the worst synchronous drop fell from 168 ms to 7 ms; off is only for A/B.");
             K("set.residency.label", "显存驻留优先级", "Residency priority");
             K("set.residency.desc", "在这台 10 GB 显卡上实测会拖慢模糊通道，建议保持关闭。",
               "Measured slower on this 10 GB card (blur pass 14→54 ms); keep off.");
             K("set.copy_merge.label", "复制合并", "Copy merge");
-            K("set.copy_merge.desc", "合并相邻的小复制任务；实验项，默认关闭。", "Merge adjacent small copy runs; experimental, off by default.");
+            K("set.copy_merge.desc", "合并相邻的小复制任务；实验项。当前构建没有读取该变量，开启无效。",
+              "Merge adjacent small copy runs; experimental. This build does not read the variable, so it has no effect.");
             K("set.keep_drawn.label", "保留已绘制管线", "Keep drawn pipelines");
             K("set.keep_drawn.desc", "把上次实际用到的图形管线留在内存，减少首次使用卡顿。",
               "Keep graphics pipelines that were actually drawn resident to cut first-use hitches.");
@@ -246,13 +253,14 @@ namespace Kira
             K("set.log_level.desc", "标准只记录信息；详细会加入 larp 调试日志，文件更大。",
               "Standard logs info; Detailed adds larp debug output and a larger log.");
             K("set.card_times.label", "GPU 逐通道计时", "Per-pass GPU timings");
-            K("set.card_times.desc", "每帧约多花 1.5 ms；正常游玩建议关闭。", "Costs about 1.5 ms per frame; turn off for normal play.");
+            K("set.card_times.desc", "逐通道 GPU 计时：本场景实测每帧约 48.6 ms 的同步读回；关闭后 16.1→20.7 fps。正常游玩关闭。",
+              "Per-pass GPU timings: measured ~48.6 ms of synchronous read-back per frame here; off raised 16.1 to 20.7 fps. Keep off for play.");
             K("set.dred.label", "DRED 崩溃报告", "DRED reports");
             K("set.dred.desc", "设备移除时记录出错命令与地址；开销很小，建议开启。",
               "On a device removal, log the failing command and address. Cheap; recommended on.");
             K("set.frame_ring.label", "帧环回放", "Frame ring");
-            K("set.frame_ring.desc", "保留最近约 90 帧（约 187 MB 显存），F8 导出截图；正常游玩可关闭。",
-              "Keep the last ~90 frames (~187 MB VRAM) for F8 captures; turn off for normal play.");
+            K("set.frame_ring.desc", "保留最近约 90 帧（约 187 MB 显存），F8 导出截图；默认关闭，仅取证时开启。",
+              "Keep the last ~90 frames (~187 MB VRAM) for F8 captures; off by default, enable only for evidence runs.");
             K("set.diag_preset.label", "诊断预设", "Diagnostics preset");
             K("set.diag_preset.desc", "一键开启详细日志、DRED 与 GPU 计时，用于排查崩溃。",
               "One click enables detailed logging, DRED and GPU timings for troubleshooting.");

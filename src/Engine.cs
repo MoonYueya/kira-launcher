@@ -301,6 +301,10 @@ namespace Kira
             };
             set("LARP_CACHE_DIR", Path.Combine(LarpDir, "cache"));
             set("LARP_DATA_DIR", Path.Combine(LarpDir, "data"));
+            // options.ini is read by launch.ps1 only; the launcher starts larp.exe
+            // directly, so the two keys must be handed over here too.
+            set("LARP_FRAME_RATE", s.Get("frame_rate"));
+            set("LARP_REFLEX_SLEEP", s.Get("reflex_sleep"));
             set("LARP_DLSS_PATH", Path.Combine(BinDir, "dlss"));
             set("LARP_FSR_PATH", Path.Combine(BinDir, "fsr"));
             set("LARP_DS_TRIGGERS", s.Get("ds_triggers"));

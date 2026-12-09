@@ -20,6 +20,34 @@
 
 ---
 
+## 1.5 仓库结构（启动器 + larp 源码）
+
+本仓库是单一仓库：
+
+```
+Kira-Launcher\
+  src\                    启动器源码（C# / XAML）
+  docs\configuration.md   配置参考（实测数字与失效开关）
+  larp\                   larp 源码子树（git subtree）
+  assets\ fonts\          界面素材（assets 含 Rockstar 官方商店图）
+  build.ps1               启动器构建脚本
+  larp\bin\launch.ps1     运行时启动脚本（随 larp 子树）
+```
+
+- `larp\` 是 `MoonYueya/larp` 的 `agent/vram-clipfix-20261209` 分支（HEAD `6e54c77`）的 **git subtree**，squash 导入，来源提交写在合并提交信息里。
+- 同步：
+
+  ```powershell
+  git fetch larp-src agent/vram-clipfix-20261209
+  git subtree pull --prefix=larp larp-src agent/vram-clipfix-20261209 --squash
+  ```
+
+  `larp-src` 指向本机 larp 仓库（或换成 GitHub URL）。
+- 对 larp 的改动应先在 larp 仓库完成再 pull 进来；不要在子树里直接改后指望能回流。
+- `larp\` 不含游戏文件，也不含 `target\` 构建产物。`assets\` / `screenshots\` 里的界面素材来自 Rockstar 官方商店图，仅本机使用；公开分发前请替换为自制素材，见 `assets\README.md`。
+
+---
+
 ## 2. 功能
 
 ### 自动定位游戏
@@ -95,6 +123,8 @@ LARP_LAST_INPUT=1              （原生输入时）
 ```
 其余按设置写入：`LARP_DISPLAY_MODE`、`LARP_RESOLUTION`、`LARP_HDR`、`LARP_EXPOSURE`、`LARP_UPSCALER`、`LARP_FRAME_GENERATION`、`LARP_PROMPTS`、`LARP_PRELOAD_THREADS` 等。
 
+启动器不经过 `launch.ps1`，所以还会把 `options.ini` 的 `frame_rate` / `reflex_sleep` 转成 `LARP_FRAME_RATE` / `LARP_REFLEX_SLEEP`，并从 `options.ini` 读 `stream_budget` 走 `--stream-budget`。
+
 标准输出写入 `Larp\logs\play.log`，错误输出合并进同一文件。
 
 ---
@@ -109,7 +139,7 @@ LARP_LAST_INPUT=1              （原生输入时）
 | 设置 | 可选值 | 作用 / 推荐 |
 |---|---|---|
 | 帧率上限 | 30 / 40 / 60 FPS | 写入 `options.ini`。30 是原生稳定值；40/60 需要显卡有余量。 |
-| 流送预算 | 自动 / 数值 MB | 写入 `options.ini`。纹理与几何的显存预算；10 GB 显卡推荐 5500，Series S 用 3977，自动则交给游戏。 |
+| 流送预算 | 自动 / 数值 MB | 写入 `options.ini`。纹理与几何的显存预算；本机 10 GB 卡实测 4800 不溢出（5500/6236 会超），Series S 用 3977，自动则交给游戏。 |
 | Reflex 预眠 | 开 / 关 | 写入 `options.ini`。开=恢复驱动帧前 CPU 睡眠；关=只跳过这段睡眠，延迟更低。 |
 | Bink 影片 | 保留 / 跳过一次性 / 全部跳过 | `LARP_SKIP_BINK`。全部会连菜单循环背景也跳过（背景变黑）。 |
 | 游戏语言 | 自动 / 12 种语言 | `LARP_LANGUAGE`。游戏内 UI 与字幕语言；自动跟随系统。 |
@@ -159,8 +189,10 @@ LARP_LAST_INPUT=1              （原生输入时）
 | DirectStorage 线程 | 自动 / 4 / 6 / 8 / 12 / 16 / 24 | `LARP_DSTORAGE_WORKERS`。纹理解压线程；自动按 CPU 与内存选择。 |
 | DirectStorage 暂存 | 自动 / 32 / 64 / 128 / 256 MB | `LARP_DSTORAGE_STAGING_MB`。NVMe 读取暂存；自动使用游戏请求值。 |
 | 管线等待预算 | 0–24 ms | `LARP_PIPELINE_WAIT_MS`。每帧最多等待多少毫秒来消除着色器卡顿；0 为关闭。 |
+| 内存检查缓存 | 0–5000 ms | `LARP_MEMCHECK_TTL_MS`。原生输入模块缓存 `VirtualQuery` 的时间；实测 1000 ms 把 HLE 钩子从 594 降到 150 ms/5 s。 |
+| 后台回收线程 | 开 / 关 | `LARP_RETIRE_THREAD`。在独立线程释放退役资源；实测把最长同步释放从 168 ms 降到 7 ms。关闭仅用于 A/B。 |
 | 显存驻留优先级 | 开 / 关 | `LARP_RESIDENCY_PRIORITY`。在这台 10 GB 显卡上实测会拖慢模糊通道，建议关闭。 |
-| 复制合并 | 开 / 关 | `LARP_COPY_MERGE`。合并相邻小复制；实验项，默认关闭。 |
+| 复制合并 | 开 / 关 | `LARP_COPY_MERGE`。当前构建没有读取该变量，开启无效。 |
 | 保留已绘制管线 | 开 / 关 | `LARP_KEEP_DRAWN_PIPELINES`。把上次实际用到的图形管线留在内存，减少首次使用卡顿。 |
 
 ### 诊断
@@ -168,9 +200,9 @@ LARP_LAST_INPUT=1              （原生输入时）
 | 设置 | 可选值 | 作用 / 推荐 |
 |---|---|---|
 | 日志级别 | 标准 / 详细 | `LARP_LOG`。详细会加入 larp 调试日志，文件更大、帧时间略增。 |
-| GPU 逐通道计时 | 开 / 关 | `LARP_CARD_TIMES`。每帧约多花 1.5 ms；正常游玩建议关闭。 |
+| GPU 逐通道计时 | 开 / 关 | `LARP_CARD_TIMES`。本场景实测每帧约 48.6 ms 同步读回；关闭后 16.1→20.7 fps。正常游玩关闭。 |
 | DRED 崩溃报告 | 开 / 关 | `LARP_D3D12_DRED`。设备移除时记录出错命令与地址；开销很小，建议开启。 |
-| 帧环回放 | 开 / 关 | `LARP_FRAME_RING`。保留最近约 90 帧（约 187 MB 显存），F8 导出；正常游玩可关闭。 |
+| 帧环回放 | 开 / 关 | `LARP_FRAME_RING`。保留最近约 90 帧（约 187 MB 显存），F8 导出；默认关闭，仅取证时开启。 |
 | 诊断预设 | 应用 | 一键打开详细日志、DRED 与 GPU 计时，用于排查崩溃。 |
 
 ### 启动卡选项
@@ -192,6 +224,8 @@ Launcher\
   kira.json               语言、启动模式、哈希记录、其余设置
   game-manifest.json      游戏源文件清单与哈希
   options.ini 的 3 项     仍在 Larp\options.ini（与 series-x.cmd 共用）
+  larp\                   larp 源码子树（subtree，含 bin\launch.ps1）
+  docs\configuration.md   配置项参考与实测结论
   assets\                 背景图、封面、VI 标志、图标
   fonts\                  Limelight / Bebas Neue（OFL）
   src\                     C# 与 XAML 界面

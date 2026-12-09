@@ -13,3 +13,7 @@ game-dir.txt
 # 预编译工具二进制（源码保留）
 tools/IconTool.exe
 *.bak-icon-*
+
+# 本地测试产物
+devtest/
+plan.txt
