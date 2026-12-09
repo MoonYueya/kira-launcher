@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -37,8 +37,8 @@ class BuildDownloaderWindow : Window
         public List<RelAsset> Assets { get; set; }
     }
 
-    static readonly string[] Sources = new string[] { "larpcity/larp", "MoonYueya/larp" };
-    static readonly string[] SourceLabels = new string[] { "LarpCity", "MoonYueya" };
+    static readonly string[] Sources = new string[] { "MoonYueya/kira-launcher", "MoonYueya/larp", "larpcity/larp" };
+    static readonly string[] SourceLabels = new string[] { "KIRA", "MoonYueya", "LarpCity" };
 
     readonly LauncherCore _core;
     readonly Action _onInstalled;
@@ -46,7 +46,7 @@ class BuildDownloaderWindow : Window
     bool _loading;
     bool _reloadPending;
     string _vendor = "nvidia";
-    string _source = "larpcity/larp";
+    string _source = "MoonYueya/kira-launcher";
 
     StackPanel _rows;
     TextBlock _status;
