@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -18,7 +18,7 @@ namespace Kira
         public bool skipIntro = true;
         public bool nativeInput = true;
         public bool autoFixIcon = true;
-        public string dlSource = "larpcity/larp";
+        public string dlSource = "MoonYueya/kira-launcher";
         public double windowW = 1400;
         public double windowH = 920;
     }
