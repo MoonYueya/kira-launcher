@@ -544,9 +544,26 @@ namespace Kira
             win.Content = shell;
             win.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
-                if (e.OriginalSource is DependencyObject) { try { win.DragMove(); } catch { } }
+                if (e.LeftButton == MouseButtonState.Pressed && !IsInteractiveElement(e.OriginalSource))
+                {
+                    try { win.DragMove(); } catch { }
+                }
             };
             win.ShowDialog();
+        }
+
+        static bool IsInteractiveElement(object src)
+        {
+            var d = src as DependencyObject;
+            int guard = 0;
+            while (d != null && guard++ < 64)
+            {
+                var fe = d as FrameworkElement;
+                if (fe != null && fe.Cursor == Cursors.Hand) return true;
+                if (d is System.Windows.Controls.Primitives.ButtonBase) return true;
+                try { d = VisualTreeHelper.GetParent(d); } catch { return false; }
+            }
+            return false;
         }
 
         static Button DialogButton(string text, Action onClick)
