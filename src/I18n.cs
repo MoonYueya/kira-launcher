@@ -200,6 +200,10 @@ namespace Kira
             K("set.stream_budget.label", "流送预算", "Stream budget");
             K("set.stream_budget.desc", "纹理与几何可用的显存预算（MB）。10 GB 显卡推荐 5500，Series S 用 3977；自动则交给游戏。",
               "VRAM budget for streamed textures and geometry (MB). 5500 is recommended for 10 GB cards, 3977 for Series S; Auto leaves it to the game.");
+            K("set.card_target.label", "显存目标", "VRAM target");
+            K("set.card_target.desc", "自动最安全（预算 - max(预算/16, 256MB)）。固定值超过实际预算会触发换页、反而掉帧；10 GB 卡上 9.5 GB 可把资源丢弃减半，但需要后台程序让出显存。",
+              "Auto is safest (budget minus max(budget/16, 256MB)). A fixed value above the real budget causes paging and costs frames; on a 10 GB card 9.5 GB halves resource drops but needs other programs to give up VRAM.");
+            K("opt.cartarget.auto", "自动（默认）", "Auto (default)");
             K("set.reflex_sleep.label", "Reflex 预眠", "Reflex pre-tick sleep");
             K("set.reflex_sleep.desc", "开启会恢复驱动在帧前的 CPU 睡眠；关闭只跳过这段睡眠，延迟更低。写入 options.ini。",
               "On restores the driver's pre-tick CPU sleep; Off skips only that sleep for lower latency. Written to options.ini.");

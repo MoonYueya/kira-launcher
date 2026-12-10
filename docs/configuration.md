@@ -132,6 +132,7 @@ Kira-Launcher.exe（本仓库）
 | 变量 | 当前值 | 作用 | 证据 |
 |---|---|---|---|
 | `LARP_RESIDENCY_PRIORITY` | `0` | WDDM 驻留优先级 | **实测**（RTX 3080 10 GB）：开启后模糊通道 14→54 ms，世界 3.0→1.7–2.1 fps；关 |
+| `LARP_CARD_TARGET_MB` | 未设置（自动） | 显存目标（MiB）：`预算 - max(预算/16, 256MB)` | **实测**（10 GB，40 上限）：固定 9500 帧时间基本中性，丢纹理 9,477→4,470 MB、停顿窗口 3/12→0/12；少量超预算窗口 |
 | `LARP_KEEP_DRAWN_PIPELINES` | 启动器默认 `1` | 保留上次实际用到的管线 | **源码**；未单独 A/B |
 | `LARP_PIPELINE_WAIT_MS` | `0` | 每帧等待管线编译的预算 | **源码**；本项目未测 |
 | `LARP_PRELOAD_THREADS` / `LARP_DSTORAGE_*` | 未设（自动） | 编译/解压线程与暂存 | **源码**；未测 |

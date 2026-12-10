@@ -286,6 +286,9 @@ namespace Kira
             list.Add(Combo("frame_rate", "general", null, "frame_rate", "30",
                 O("30", "opt.fps30"), O("40", "opt.fps40"), O("60", "opt.fps60")));
             list.Add(new SettingDef { Id = "stream_budget", Tab = "general", Kind = "budget", Ini = "stream_budget", Default = "default" });
+            list.Add(Combo("card_target", "general", "LARP_CARD_TARGET_MB", null, "",
+                O("", "opt.cartarget.auto"), O("7000", "7.0 GB"), O("7500", "7.5 GB"), O("8000", "8.0 GB"),
+                O("8500", "8.5 GB"), O("9000", "9.0 GB"), O("9500", "9.5 GB")));
             list.Add(new SettingDef { Id = "reflex_sleep", Tab = "general", Kind = "toggle", Ini = "reflex_sleep", Default = "on", OnValue = "on", OffValue = "off" });
             list.Add(Combo("skip_bink", "general", "LARP_SKIP_BINK", null, "0",
                 O("0", "opt.bink.keep"), O("1", "opt.bink.once"), O("all", "opt.bink.all")));
