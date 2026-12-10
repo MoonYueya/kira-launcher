@@ -35,7 +35,7 @@ namespace Kira
     {
         public string Id;
         public string Tab;
-        public string Kind;          // combo, toggle, slider, budget, action
+        public string Kind;          // combo, toggle, slider, budget, action, text
         public string Env;
         public string Ini;
         public string Default;
@@ -48,6 +48,12 @@ namespace Kira
         public bool OmitWhenDefault;
         public string Unit = "";
         public string NumberFormat = "0.##";
+        public bool Numeric;
+        // Filled from the larp settings manifest: hidden when the current exe
+        // no longer advertises the setting; overrides for dynamic settings.
+        public bool Hidden;
+        public string LabelOverride;
+        public string DescOverride;
 
         public string ValueText(string v)
         {
@@ -123,6 +129,170 @@ namespace Kira
             foreach (var d in Defs)
                 if (d.Tab == tab && d.Kind != "action")
                     _values[d.Id] = d.Default;
+        }
+
+        // Reconciles the built-in list with `larp settings --json`:
+        //  - known settings: default and choices come from the manifest;
+        //  - unknown settings become dynamic entries on the "advanced" page;
+        //  - env settings the manifest no longer lists are hidden.
+        // Returns true when anything changed (the caller rebuilds the UI).
+        public bool ApplyManifest(SettingsManifest manifest)
+        {
+            if (manifest == null || manifest.Settings.Count == 0) return false;
+            bool changed = false;
+            var envSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var dynamicIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in manifest.Settings)
+            {
+                if (!string.IsNullOrEmpty(s.Env)) envSeen.Add(s.Env);
+                SettingDef d = null;
+                if (!string.IsNullOrEmpty(s.Env))
+                    foreach (var cand in Defs)
+                        if (cand.Env != null && string.Equals(cand.Env, s.Env, StringComparison.OrdinalIgnoreCase)) { d = cand; break; }
+                if (d == null)
+                    foreach (var cand in Defs)
+                        if (string.Equals(cand.Id, s.Key, StringComparison.OrdinalIgnoreCase)) { d = cand; break; }
+
+                if (d != null)
+                {
+                    if (s.Default != null && !string.Equals(d.Default, s.Default, StringComparison.OrdinalIgnoreCase))
+                    {
+                        d.Default = s.Default;
+                        changed = true;
+                    }
+                    if (s.Kind == "choice" && s.Choices.Count > 0)
+                    {
+                        var opts = new List<OptDef>();
+                        foreach (var c in s.Choices)
+                        {
+                            OptDef old = null;
+                            foreach (var o in d.Options) if (string.Equals(o.Value, c, StringComparison.OrdinalIgnoreCase)) { old = o; break; }
+                            opts.Add(old != null ? old : new OptDef(c, c.Length == 0 ? "opt.gameDefault" : c));
+                        }
+                        bool hadEmpty = false;
+                        foreach (var o in d.Options) if (o.Value.Length == 0) hadEmpty = true;
+                        bool hasEmpty = false;
+                        foreach (var o in opts) if (o.Value.Length == 0) hasEmpty = true;
+                        if (hadEmpty && !hasEmpty) opts.Insert(0, new OptDef("", "opt.gameDefault"));
+                        if (!OptionsEqual(d.Options, opts))
+                        {
+                            d.Options = opts;
+                            changed = true;
+                        }
+                    }
+                    continue;
+                }
+
+                // Unknown to the launcher: render it on the advanced page.
+                var nd = new SettingDef();
+                nd.Id = UniqueId(s.Key);
+                nd.Tab = "advanced";
+                nd.Env = string.IsNullOrEmpty(s.Env) ? null : s.Env;
+                string label = string.IsNullOrEmpty(s.Label) ? s.Key : L.T(s.Label);
+                if (string.IsNullOrEmpty(label) || label == s.Label) label = string.IsNullOrEmpty(s.Key) ? s.Env : s.Key;
+                nd.LabelOverride = label;
+                nd.DescOverride = L.F("set.dynamic.desc", string.IsNullOrEmpty(s.Env) ? nd.Id : s.Env);
+                nd.OmitWhenDefault = true;
+                string def = s.Default;
+                switch (s.Kind)
+                {
+                    case "bool":
+                        nd.Kind = "toggle";
+                        nd.OnValue = "1";
+                        nd.OffValue = "0";
+                        nd.Default = BoolDefault(def);
+                        break;
+                    case "choice":
+                        nd.Kind = "combo";
+                        foreach (var c in s.Choices)
+                            nd.Options.Add(new OptDef(c, c.Length == 0 ? "opt.gameDefault" : c));
+                        if (nd.Options.Count == 0) nd.Options.Add(new OptDef("", "opt.gameDefault"));
+                        nd.Default = def ?? "";
+                        break;
+                    case "int":
+                    case "float":
+                        bool isInt = s.Kind == "int";
+                        if (s.Min.HasValue && s.Max.HasValue)
+                        {
+                            nd.Kind = "slider";
+                            nd.Min = s.Min.Value;
+                            nd.Max = s.Max.Value;
+                            nd.Step = s.Step.HasValue ? s.Step.Value : (isInt ? 1 : 0.05);
+                            nd.Unit = s.Unit;
+                            nd.NumberFormat = isInt ? "0" : "0.##";
+                            nd.Default = def ?? s.Min.Value.ToString(isInt ? "0" : "0.###", CultureInfo.InvariantCulture);
+                        }
+                        else
+                        {
+                            nd.Kind = "text";
+                            nd.Numeric = true;
+                            nd.Default = def ?? "";
+                        }
+                        break;
+                    default:
+                        nd.Kind = "text";
+                        nd.Default = def ?? "";
+                        break;
+                }
+                if (def == null) nd.OmitWhenDefault = false;
+                string value = nd.Default ?? "";
+                string configured;
+                if (Config.settings != null && Config.settings.TryGetValue(nd.Id, out configured) && configured != null)
+                    value = configured;
+                _values[nd.Id] = value;
+                Defs.Add(nd);
+                dynamicIds.Add(nd.Id);
+                changed = true;
+            }
+
+            // Stale: env settings the current exe does not advertise.
+            foreach (var d in Defs)
+            {
+                if (d.Env == null || d.Env.Length == 0) continue;
+                if (dynamicIds.Contains(d.Id)) continue;
+                bool hide = !envSeen.Contains(d.Env);
+                if (d.Hidden != hide) { d.Hidden = hide; changed = true; }
+            }
+            return changed;
+        }
+
+        string UniqueId(string key)
+        {
+            string id = string.IsNullOrEmpty(key) ? "setting" : key;
+            foreach (var d in Defs)
+                if (string.Equals(d.Id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    int n = 2;
+                    while (true)
+                    {
+                        string cand = id + "_" + n;
+                        bool taken = false;
+                        foreach (var x in Defs) if (string.Equals(x.Id, cand, StringComparison.OrdinalIgnoreCase)) { taken = true; break; }
+                        if (!taken) return cand;
+                        n++;
+                    }
+                }
+            return id;
+        }
+
+        static bool OptionsEqual(List<OptDef> a, List<OptDef> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (!string.Equals(a[i].Value, b[i].Value, StringComparison.OrdinalIgnoreCase)) return false;
+                if (!string.Equals(a[i].LabelKey, b[i].LabelKey, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            return true;
+        }
+
+        static string BoolDefault(string def)
+        {
+            if (def == null) return "";
+            string v = def.Trim().ToLowerInvariant();
+            if (v == "1" || v == "true" || v == "on" || v == "yes") return "1";
+            if (v == "0" || v == "false" || v == "off" || v == "no") return "0";
+            return "";
         }
 
         public void Save()

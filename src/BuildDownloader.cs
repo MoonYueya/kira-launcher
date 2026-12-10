@@ -531,7 +531,7 @@ class BuildDownloaderWindow : Window
                     rel.Published = o.ContainsKey("published_at") ? Convert.ToString(o["published_at"]) : "";
                     rel.Prerelease = o.ContainsKey("prerelease") && Convert.ToBoolean(o["prerelease"]);
                     rel.Assets = new List<RelAsset>();
-                    var assets = o.ContainsKey("assets") ? o["assets"] as object[] : null;
+                    var assets = o.ContainsKey("assets") ? o["assets"] as System.Collections.IList : null;
                     if (assets != null)
                     {
                         foreach (var ao in assets)

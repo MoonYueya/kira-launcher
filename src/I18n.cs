@@ -105,6 +105,11 @@ namespace Kira
             K("tab.input.desc", "键鼠、手柄与按键提示", "Mouse, keyboard, gamepad and prompts");
             K("tab.performance.desc", "编译线程与显存策略", "Compile threads and VRAM policy");
             K("tab.diagnostics.desc", "日志与崩溃排查", "Logging and crash diagnostics");
+            K("tab.advanced", "高级", "Advanced");
+            K("tab.advanced.desc", "此版本 larp 提供的额外设置，随 larp.exe 更新", "Extra settings this larp build advertises; follows larp.exe");
+            K("set.dynamic.desc", "由 larp 提供（{0}）", "Provided by larp ({0})");
+            K("set.hiddenNote", "以下设置当前 exe 不支持，已隐藏：{0}", "Hidden — the current exe doesn't support: {0}");
+            K("set.manifestApplied", "设置已随 larp 更新：{0} 项", "Settings refreshed from larp: {0}");
             K("tab.maintenance", "维护", "Maintenance");
             K("maint.kicker", "MAINTENANCE", "MAINTENANCE");
             K("maint.title", "清理与维护", "Cleanup & Maintenance");

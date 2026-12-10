@@ -195,6 +195,14 @@ namespace Kira
 
             if (!string.IsNullOrEmpty(opts.PlanPath))
             {
+                try
+                {
+                    var man = SettingsManifestService.Refresh(core, 3000);
+                    Dbg(root, "manifest " + (man == null ? "null (" + SettingsManifestService.LastError + ")" : man.Settings.Count + " settings"));
+                    if (man != null) core.Store.ApplyManifest(man);
+                    Dbg(root, "defs " + core.Store.Defs.Count + " test_pref=" + core.Store.Get("test_pref"));
+                }
+                catch (Exception ex) { Dbg(root, "manifest failed: " + ex.Message); }
                 string game = core.QuickFindGame();
                 string text = core.BuildPlan(game).Text();
                 string dir = Path.GetDirectoryName(Path.GetFullPath(opts.PlanPath));

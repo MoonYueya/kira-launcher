@@ -96,7 +96,7 @@ namespace Kira
                             string tag = o.ContainsKey("tag_name") ? Convert.ToString(o["tag_name"]) : "";
                             if (ParseVersion(tag) == null) continue;
                             if (!IsNewer(tag)) continue;
-                            var assets = o.ContainsKey("assets") ? o["assets"] as object[] : null;
+                            var assets = o.ContainsKey("assets") ? o["assets"] as System.Collections.IList : null;
                             if (assets == null) continue;
                             foreach (var ao in assets)
                             {

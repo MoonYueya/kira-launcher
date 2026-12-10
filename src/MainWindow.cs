@@ -109,7 +109,7 @@ namespace Kira
         SelfUpdater.UpdateInfo _pendingUpdate;
         bool _selfUpChecking;
 
-        static readonly string[] Tabs = { "general", "display", "graphics", "input", "performance", "diagnostics", "maintenance" };
+        static readonly string[] Tabs = { "general", "display", "graphics", "input", "performance", "diagnostics", "advanced", "maintenance" };
 
         public MainWindow(LauncherCore core, StartOptions opts)
         {
@@ -163,6 +163,21 @@ namespace Kira
             ApplyLanguage();
             UpdateSummary();
             UpdateLaunchUi();
+            if (_shotMode)
+            {
+                // Offscreen renders never reach OnLoaded; apply the cached
+                // manifest so screenshots show the same pages.
+                try
+                {
+                    var cacheMan = SettingsManifestService.LoadCached(_core);
+                    if (cacheMan != null && _core.Store.ApplyManifest(cacheMan))
+                    {
+                        BuildTabs();
+                        RefreshTab();
+                    }
+                }
+                catch { }
+            }
 
             SourceInitialized += delegate
             {
@@ -432,6 +447,28 @@ namespace Kira
             {
                 TryAutoFixIcon();
             }
+            // Settings follow larp.exe: probe `settings --json` off the UI
+            // thread (3 s cap) and rebuild the pages when the manifest adds,
+            // changes or retires settings. Failure keeps the built-in list.
+            Task.Run(delegate
+            {
+                SettingsManifest man = null;
+                try { man = SettingsManifestService.Refresh(_core, 3000); } catch { }
+                if (man == null) return;
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    try
+                    {
+                        if (_core.Store.ApplyManifest(man))
+                        {
+                            BuildTabs();
+                            RefreshTab();
+                            ToastAt(L.F("set.manifestApplied", man.Settings.Count));
+                        }
+                    }
+                    catch { }
+                }));
+            });
         }
 
         void OpenBuildDownloader()
@@ -1017,10 +1054,25 @@ namespace Kira
             BtnReset.Visibility = Visibility.Visible;
             _filling = true;
             SettingsList.Children.Clear();
+            var hiddenNames = new List<string>();
             foreach (var d in _core.Store.Defs)
             {
                 if (d.Tab != _tab) continue;
+                if (d.Hidden)
+                {
+                    hiddenNames.Add(d.LabelOverride != null ? d.LabelOverride : L.T("set." + d.Id + ".label"));
+                    continue;
+                }
                 SettingsList.Children.Add(BuildRow(d));
+            }
+            if (hiddenNames.Count > 0)
+            {
+                SettingsList.Children.Add(new TextBlock
+                {
+                    Style = (Style)_root.Resources["Desc"],
+                    Text = L.F("set.hiddenNote", string.Join("、", hiddenNames.ToArray())),
+                    Margin = new Thickness(2, 16, 2, 0)
+                });
             }
             _filling = false;
             TabDesc.Text = L.T("tab." + _tab + ".desc");
@@ -1334,10 +1386,10 @@ namespace Kira
             var left = new StackPanel { Margin = new Thickness(0, 0, 22, 0), VerticalAlignment = VerticalAlignment.Center };
             var label = new TextBlock();
             label.Style = (Style)_root.Resources["Label"];
-            label.Text = L.T("set." + d.Id + ".label");
+            label.Text = d.LabelOverride != null ? d.LabelOverride : L.T("set." + d.Id + ".label");
             var desc = new TextBlock();
             desc.Style = (Style)_root.Resources["Desc"];
-            desc.Text = L.T("set." + d.Id + ".desc");
+            desc.Text = d.DescOverride != null ? d.DescOverride : L.T("set." + d.Id + ".desc");
             desc.Margin = new Thickness(0, 3, 0, 0);
             desc.MaxWidth = 560;
             left.Children.Add(label);
@@ -1357,6 +1409,37 @@ namespace Kira
         FrameworkElement BuildControl(SettingDef d)
         {
             string cur = _core.Store.Get(d.Id);
+            if (d.Kind == "text")
+            {
+                var tb = new TextBox
+                {
+                    Text = cur,
+                    Width = 214,
+                    Background = new SolidColorBrush(Color.FromRgb(0x16, 0x0F, 0x23)),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF7, 0xEC, 0xDF)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x21, 0x48)),
+                    Padding = new Thickness(8, 5, 8, 5),
+                    FontSize = 12
+                };
+                var localD = d;
+                Action commit = delegate
+                {
+                    string v = (tb.Text ?? "").Trim();
+                    if (localD.Numeric)
+                    {
+                        double parsed;
+                        if (!double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+                        {
+                            tb.Text = _core.Store.Get(localD.Id);
+                            return;
+                        }
+                    }
+                    ApplySetting(localD, v);
+                };
+                tb.LostFocus += delegate { commit(); };
+                tb.KeyDown += delegate(object s2, KeyEventArgs e2) { if (e2.Key == Key.Enter) commit(); };
+                return tb;
+            }
             if (d.Kind == "combo")
             {
                 var cb = new ComboBox();
