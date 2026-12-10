@@ -234,7 +234,10 @@ namespace Kira
               "Present in step with the display to avoid a tear band with generated frames; turn off when using VRR.");
 
             K("set.upscaler.label", "上采样器", "Upscaler");
-            K("set.upscaler.desc", "DLSS / FSR / DittoSR；默认沿用游戏内 F10 的选择。", "DLSS, FSR or DittoSR; default keeps the in-game F10 setting.");
+            K("set.upscaler.desc", "DLSS / FSR / DittoSR / DLSS 光线重建；默认沿用游戏内 F10 的选择。", "DLSS, FSR, DittoSR or DLSS Ray Reconstruction; default keeps the in-game F10 setting.");
+            K("set.hit_distance.label", "RR 反射命中距离", "RR hit distance");
+            K("set.hit_distance.desc", "给 DLSS 光线重建提供反射命中距离；上采样器须为 DLSS 光线重建。实测约多 3.3 ms/帧（1% low 再差约 7 ms），默认关。",
+              "Feeds reflection hit distances to DLSS Ray Reconstruction; needs the upscaler set to DLSS Ray Reconstruction. Measured about 3.3 ms a frame more (1% low about 7 ms worse); off by default.");
             K("set.upscaler_scale.label", "上采样质量", "Upscaler quality");
             K("set.upscaler_scale.desc", "渲染分辨率占输出的比例。性能最流畅，质量更清晰。", "Render resolution as a share of output; Performance is fastest, Quality is sharper.");
             K("set.sharpening.label", "锐化", "Sharpening");
@@ -350,6 +353,7 @@ namespace Kira
             K("opt.up.dlss", "DLSS", "DLSS");
             K("opt.up.fsr", "FSR", "FSR");
             K("opt.up.dittosr", "DittoSR", "DittoSR");
+            K("opt.up.dlssrr", "DLSS 光线重建", "DLSS Ray Reconstruction");
             K("opt.scale.native", "原生", "Native");
             K("opt.scale.ultra", "超质量", "Ultra Quality");
             K("opt.scale.quality", "质量", "Quality");

@@ -348,6 +348,8 @@ namespace Kira
                 if (d.Kind == "toggle" && v == d.OffValue && d.OffValue.Length == 0) continue;
                 set(d.Env, v);
             }
+            // options.ini's hit_distance says on/off; the layer's switch reads 1.
+            if (s.Get("hit_distance") == "on") set("LARP_DLSS_RR_HIT_DIST", "1");
             return plan;
         }
 

@@ -314,6 +314,8 @@ namespace Kira
                     string val = Get(d.Id);
                     if (d.Ini == "frame_rate" && val != "30" && val != "40" && val != "60") val = d.Default;
                     if (d.Ini == "reflex_sleep" && val != "on" && val != "off") val = d.Default;
+                    if (d.Ini == "hit_distance" && val != "on" && val != "off") val = d.Default;
+                    if (d.Ini == "upscaler" && val != "default" && val != "off" && val != "dlss" && val != "fsr" && val != "dittosr" && val != "dlss-rr") val = d.Default;
                     if (d.Ini == "stream_budget")
                     {
                         int n;
@@ -480,8 +482,9 @@ namespace Kira
                 O("", "opt.gameDefault"), O("off", "opt.perf.off"), O("mini", "opt.perf.mini"), O("medium", "opt.perf.medium")));
             list.Add(Toggle("no_tearing", "display", "LARP_NO_TEARING", "1", "1", ""));
 
-            list.Add(Combo("upscaler", "graphics", "LARP_UPSCALER", null, "",
-                O("", "opt.gameDefault"), O("off", "opt.up.off"), O("dlss", "opt.up.dlss"), O("fsr", "opt.up.fsr"), O("dittosr", "opt.up.dittosr")));
+            list.Add(Combo("upscaler", "graphics", "LARP_UPSCALER", "upscaler", "default",
+                O("default", "opt.gameDefault"), O("off", "opt.up.off"), O("dlss", "opt.up.dlss"), O("fsr", "opt.up.fsr"), O("dittosr", "opt.up.dittosr"), O("dlss-rr", "opt.up.dlssrr")));
+            list.Add(new SettingDef { Id = "hit_distance", Tab = "graphics", Kind = "toggle", Ini = "hit_distance", Default = "off", OnValue = "on", OffValue = "off" });
             list.Add(Combo("upscaler_scale", "graphics", "LARP_UPSCALER_SCALE", null, "",
                 O("", "opt.gameDefault"), O("native", "opt.scale.native"), O("ultra quality", "opt.scale.ultra"),
                 O("quality", "opt.scale.quality"), O("balanced", "opt.scale.balanced"),

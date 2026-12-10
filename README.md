@@ -206,7 +206,8 @@ larp.exe 支持 `settings --json` 时，启动器会在后台探测（3 秒超�
 
 | 设置 | 可选值 | 作用 / 推荐 |
 |---|---|---|
-| 上采样器 | 默认 / 关 / DLSS / FSR / DittoSR | `LARP_UPSCALER`。默认沿用 F10 选择。 |
+| 上采样器 | 默认 / 关 / DLSS / FSR / DittoSR / DLSS 光线重建 | `LARP_UPSCALER`。默认沿用 F10 选择；也写入 `options.ini` 的 `upscaler`。 |
+| RR 反射命中距离 | 开 / 关 | `LARP_DLSS_RR_HIT_DIST`。仅在 DLSS 光线重建下生效，给反射提供命中距离；实测约多 3.3 ms/帧（1% low 再差约 7 ms），默认关。 |
 | 上采样质量 | 默认 / 原生 / 超质量 / 质量 / 均衡 / 性能 / 超性能 | `LARP_UPSCALER_SCALE`。渲染分辨率占输出的比例；性能最流畅，质量更清晰。 |
 | 锐化 | 默认 / 关 / 0.25 / 0.5 / 0.75 / 1.0 | `LARP_SHARPENING`。默认不覆盖游戏设置。 |
 | DLSS 预设 | 自动（默认 M）/ K / J / L / N / O / A–I、M | `LARP_DLSS_PRESET`。DLSS 超分重建模型（层支持 A–O）；J/K/L 等新预设需较新 DLL，缺失时层告警并回落 M；重启游戏生效。 |
