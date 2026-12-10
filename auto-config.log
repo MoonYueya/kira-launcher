@@ -1,0 +1,1 @@
+2026-12-10 22:46:57 gpu="NVIDIA GeForce RTX 3080" vram=10240MB cores=16 ram=31861MB driver=32.0.16.1742 mode=auto plan=rtx-10gb+ frame_rate=skip(user:40) stream_budget=skip(user:4800) reflex_sleep=kept(on)

@@ -19,6 +19,7 @@ namespace Kira
         public bool nativeInput = true;
         public bool autoFixIcon = true;
         public string dlSource = "MoonYueya/kira-launcher";
+        public Dictionary<string, string> autoWritten = new Dictionary<string, string>();
         public double windowW = 1400;
         public double windowH = 920;
     }
@@ -96,6 +97,14 @@ namespace Kira
         {
             string v;
             return _values.TryGetValue(id, out v) ? v : "";
+        }
+
+        // Raw options.ini value (lowercased) or null when absent; used to tell
+        // a value the user edited apart from one the launcher wrote itself.
+        public string RawIni(string iniKey)
+        {
+            string v;
+            return _ini.TryGetValue(iniKey, out v) ? v : null;
         }
 
         public SettingDef Def(string id)
@@ -188,6 +197,19 @@ namespace Kira
                     if (i < keys.Count - 1) sb.Append(',');
                     sb.Append("\r\n");
                 }
+                sb.Append("  },\r\n");
+                sb.Append("  \"autoWritten\": {\r\n");
+                if (Config.autoWritten != null && Config.autoWritten.Count > 0)
+                {
+                    var ak = new List<string>(Config.autoWritten.Keys);
+                    ak.Sort(StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < ak.Count; i++)
+                    {
+                        sb.Append("    ").Append(J(ak[i])).Append(": ").Append(J(Config.autoWritten[ak[i]]));
+                        if (i < ak.Count - 1) sb.Append(',');
+                        sb.Append("\r\n");
+                    }
+                }
                 sb.Append("  }\r\n");
                 sb.Append("}\r\n");
                 File.WriteAllText(ConfigPath, sb.ToString(), new UTF8Encoding(false));
@@ -259,6 +281,8 @@ namespace Kira
         public static List<SettingDef> CreateDefs()
         {
             var list = new List<SettingDef>();
+            list.Add(Combo("auto_tune", "general", null, null, "auto",
+                O("auto", "opt.autotune.auto"), O("30", "opt.autotune.30"), O("40", "opt.autotune.40")));
             list.Add(Combo("frame_rate", "general", null, "frame_rate", "30",
                 O("30", "opt.fps30"), O("40", "opt.fps40"), O("60", "opt.fps60")));
             list.Add(new SettingDef { Id = "stream_budget", Tab = "general", Kind = "budget", Ini = "stream_budget", Default = "default" });

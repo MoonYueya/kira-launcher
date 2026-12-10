@@ -44,6 +44,9 @@ namespace Kira
             string iconTest = null;
             string dlShot = null;
             string updateCheck = null;
+            string autoConfigOut = null;
+            long fakeVram = 0;
+            string fakeGpu = null;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
@@ -57,6 +60,9 @@ namespace Kira
                 else if (a == "--icontest" && next != null) { iconTest = next; i++; }
                 else if (a == "--dlshot" && next != null) { dlShot = next; i++; }
                 else if (a == "--updatecheck" && next != null) { updateCheck = next; i++; }
+                else if (a == "--autoconfig" && next != null) { autoConfigOut = next; i++; }
+                else if (a == "--fake-vram" && next != null) { long.TryParse(next, NumberStyles.Integer, CultureInfo.InvariantCulture, out fakeVram); i++; }
+                else if (a == "--fake-gpu" && next != null) { fakeGpu = next; i++; }
                 else if (a == "--plan" && next != null) { opts.PlanPath = next; i++; }
                 else if (a == "--lang" && next != null) { opts.ShotLang = next; i++; }
                 else if (a == "--tab" && next != null) { opts.ShotTab = next; i++; }
@@ -73,6 +79,17 @@ namespace Kira
             var core = new LauncherCore(root);
             Dbg(root, "core larp=" + core.LarpDir);
             Dbg(root, "kira v" + SelfUpdater.Version);
+
+            if (!string.IsNullOrEmpty(autoConfigOut))
+            {
+                bool fake = fakeVram > 0 || !string.IsNullOrEmpty(fakeGpu);
+                var m = AutoConfig.Probe(fake, fakeVram, fakeGpu);
+                string text = AutoConfig.Explain(core.Store, m);
+                string dir = Path.GetDirectoryName(Path.GetFullPath(autoConfigOut));
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(autoConfigOut, text, new System.Text.UTF8Encoding(false));
+                return 0;
+            }
 
             if (!string.IsNullOrEmpty(selfTest))
                 return SelfTest.Run(core, selfTest);
@@ -169,6 +186,9 @@ namespace Kira
             {
                 try { File.WriteAllText(Path.Combine(root, "crash.log"), Convert.ToString(e.ExceptionObject)); } catch { }
             };
+
+            // GUI start: apply per-machine defaults once (never overrides user-edited values).
+            try { AutoConfig.Apply(core.Store, true); } catch { }
 
             var app = new Application();
             app.ShutdownMode = ShutdownMode.OnMainWindowClose;

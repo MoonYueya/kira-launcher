@@ -20,7 +20,8 @@ $refs = @(
     (Join-Path $fw 'System.Windows.Forms.dll'),
     (Join-Path $fw 'System.Web.Extensions.dll'),
     (Join-Path $fw 'System.IO.Compression.dll'),
-    (Join-Path $fw 'System.IO.Compression.FileSystem.dll')
+    (Join-Path $fw 'System.IO.Compression.FileSystem.dll'),
+    (Join-Path $fw 'System.Management.dll')
 )
 
 $refArgs = @()

@@ -166,6 +166,13 @@ namespace Kira
             K("selfup.fail", "更新失败：{0}", "Update failed: {0}");
             K("selfup.updated", "已更新到 KIRA {0}", "Updated to KIRA {0}");
             K("selfup.markerFail", "上次更新未完成，当前仍为 v{0}。", "Last update did not complete; still on v{0}.");
+            K("set.auto_tune.label", "性能预设", "Performance preset");
+            K("set.auto_tune.desc", "自动=按显卡与显存选择推荐值（能力足够 40 FPS，否则 30）；强制档只覆盖帧率。不会改动你手动改过的选项。",
+              "Auto picks 40/30 FPS and stream budget from the GPU and VRAM; forced modes only override the frame rate. Values you edited by hand are never changed.");
+            K("opt.autotune.auto", "自动（按机器）", "Auto (by machine)");
+            K("opt.autotune.30", "强制 30 FPS", "Force 30 FPS");
+            K("opt.autotune.40", "强制 40 FPS", "Force 40 FPS");
+            K("autotune.applied", "性能预设已应用：{0}", "Preset applied: {0}");
             K("dl.confirmInstall", "未检测到 larp.exe。下载并安装 {0} 的{1}吗？", "No larp.exe found. Download and install {1} of {0}?");
             K("dl.confirmOverwrite", "将覆盖安装 {0} 的{1}：替换 Larp\\bin\\larp.exe 与其他运行时文件，data\\、cache\\ 与 options.ini 保留。继续吗？",
               "Overwrite install of {1} from {0}: replaces Larp\\bin\\larp.exe and the other runtime files; data\\, cache\\ and options.ini are kept. Continue?");

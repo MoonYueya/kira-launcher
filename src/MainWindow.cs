@@ -1312,6 +1312,16 @@ namespace Kira
         void ApplySetting(SettingDef d, string value)
         {
             _core.Store.Set(d.Id, value);
+            if (d.Id == "auto_tune")
+            {
+                string summary = "";
+                try { summary = AutoConfig.Apply(_core.Store, true); } catch { }
+                SaveSoon();
+                UpdateSummary();
+                if (!string.IsNullOrEmpty(summary)) ToastAt(L.F("autotune.applied", summary));
+                if (_tab == "general") RefreshTab();
+                return;
+            }
             SaveSoon();
             UpdateSummary();
         }
