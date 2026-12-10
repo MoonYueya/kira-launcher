@@ -125,12 +125,13 @@ namespace Kira
             ResizeMode = ResizeMode.CanResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = new SolidColorBrush(Color.FromRgb(8, 5, 15));
-            MinWidth = 1180;
-            MinHeight = 900;
-            Title = L.T("window.title");
+            const double defaultW = 1360, defaultH = 860, minW = 1080, minH = 740;
             var wa = SystemParameters.WorkArea;
-            double w = core.Store.Config.windowW > 1100 ? core.Store.Config.windowW : 1400;
-            double h = core.Store.Config.windowH >= 900 ? core.Store.Config.windowH : 920;
+            MinWidth = Math.Min(minW, Math.Max(900, wa.Width - 80));
+            MinHeight = Math.Min(minH, Math.Max(660, wa.Height - 80));
+            Title = L.T("window.title");
+            double w = core.Store.Config.windowW >= MinWidth ? core.Store.Config.windowW : defaultW;
+            double h = core.Store.Config.windowH >= MinHeight ? core.Store.Config.windowH : defaultH;
             Width = Math.Min(w, wa.Width - 40);
             Height = Math.Min(h, wa.Height - 40);
 
@@ -172,6 +173,12 @@ namespace Kira
                     DwmSetWindowAttribute(hwnd, 20, ref dark, 4);
                     int round = 2;
                     DwmSetWindowAttribute(hwnd, 33, ref round, 4);
+                }
+                catch { }
+                try
+                {
+                    var src = PresentationSource.FromVisual(this) as HwndSource;
+                    if (src != null) src.AddHook(ResizeHitTest);
                 }
                 catch { }
             };
@@ -562,9 +569,9 @@ namespace Kira
             }
             try
             {
-                string backup = IconEmbedder.ApplyIcon(_core.LarpExe, Path.Combine(_core.AssetsDir, "vi-original.ico"));
+                IconEmbedder.ApplyIcon(_core.LarpExe, Path.Combine(_core.AssetsDir, "vi-original.ico"));
                 ToastAt(L.T("maint.icon.done"));
-                MessageBox.Show(this, L.T("maint.icon.done") + "\n\n" + backup, L.T("settings.title"), MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, L.T("maint.icon.done"), L.T("settings.title"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
@@ -639,11 +646,43 @@ namespace Kira
             try
             {
                 var b = WindowState == WindowState.Maximized ? RestoreBounds : new Rect(Left, Top, Width, Height);
-                _core.Store.Config.windowW = Math.Max(1180, b.Width);
-                _core.Store.Config.windowH = Math.Max(780, b.Height);
+                _core.Store.Config.windowW = Math.Max(MinWidth, b.Width);
+                _core.Store.Config.windowH = Math.Max(MinHeight, b.Height);
                 _core.Store.Save();
             }
             catch { }
+        }
+
+        const int WM_NCHITTEST = 0x0084;
+
+        /// Resize borders for the borderless window: WindowChrome's own hit
+        /// test is unreliable with a fully custom UIElement covering the
+        /// window, so answer WM_NCHITTEST ourselves within 6 DIP of an edge.
+        IntPtr ResizeHitTest(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != WM_NCHITTEST || WindowState == WindowState.Maximized) return IntPtr.Zero;
+            long lp = lParam.ToInt64();
+            int sx = (short)(lp & 0xFFFF);
+            int sy = (short)((lp >> 16) & 0xFFFF);
+            Point p;
+            try { p = PointFromScreen(new Point(sx, sy)); }
+            catch { return IntPtr.Zero; }
+            const double edge = 6;
+            double w = ActualWidth, h = ActualHeight;
+            bool left = p.X <= edge, right = p.X >= w - edge;
+            bool top = p.Y <= edge, bottom = p.Y >= h - edge;
+            int ht = 0;
+            if (top && left) ht = 13;        // HTTOPLEFT
+            else if (top && right) ht = 14;  // HTTOPRIGHT
+            else if (bottom && left) ht = 16;   // HTBOTTOMLEFT
+            else if (bottom && right) ht = 17;  // HTBOTTOMRIGHT
+            else if (left) ht = 10;          // HTLEFT
+            else if (right) ht = 11;         // HTRIGHT
+            else if (top) ht = 12;           // HTTOP
+            else if (bottom) ht = 15;        // HTBOTTOM
+            if (ht == 0) return IntPtr.Zero;
+            handled = true;
+            return new IntPtr(ht);
         }
 
         void TryStartIntroAnimation()

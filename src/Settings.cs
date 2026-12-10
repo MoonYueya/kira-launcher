@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -20,8 +20,8 @@ namespace Kira
         public bool autoFixIcon = true;
         public string dlSource = "MoonYueya/kira-launcher";
         public Dictionary<string, string> autoWritten = new Dictionary<string, string>();
-        public double windowW = 1400;
-        public double windowH = 920;
+        public double windowW = 1360;
+        public double windowH = 860;
     }
 
     public class OptDef
@@ -317,11 +317,6 @@ namespace Kira
                 O("", "opt.gameDefault"), O("off", "opt.sharp.off"), O("0.25", "0.25"), O("0.5", "0.5"), O("0.75", "0.75"), O("1", "1.0")));
             list.Add(Combo("frame_generation", "graphics", "LARP_FRAME_GENERATION", null, "off",
                 O("off", "opt.fg.off"), O("2x", "2×"), O("3x", "3×"), O("4x", "4×"), O("5x", "5×"), O("6x", "6×")));
-            list.Add(Combo("frame_generator", "graphics", "LARP_FRAME_GENERATOR", null, "mvfg",
-                O("mvfg", "opt.fgen.mvfg"), O("dlss", "opt.fgen.dlss"), O("fsr", "opt.fgen.fsr"), O("ditto", "opt.fgen.ditto")));
-            list.Add(Combo("fg_backend", "graphics", "LARP_FG_BACKEND", null, "ngx",
-                O("ngx", "opt.fgb.ngx"), O("streamline", "opt.fgb.streamline")));
-            list.Add(Toggle("mfg_unlocker", "graphics", "LARP_MFG_UNLOCKER", "0", "1", "0"));
             list.Add(Combo("texture_detail", "graphics", "LARP_TEXTURE_DETAIL", null, "",
                 O("", "opt.gameDefault"), O("full", "opt.texture.full"), O("1 level down", "opt.texture.one"), O("2 levels down", "opt.texture.two")));
             list.Add(Toggle("stretch", "graphics", "LARP_STRETCH", "0", "1", ""));
@@ -330,7 +325,15 @@ namespace Kira
                 O("auto", "opt.prompts.auto"), O("xbox", "opt.xbox"), O("playstation", "opt.playstation"), O("keys", "opt.keys")));
             list.Add(Toggle("prompt_icons", "input", "LARP_PROMPT_ICONS", "native", "native", "off"));
             list.Add(new SettingDef { Id = "mouse_sens", Tab = "input", Kind = "slider", Env = "LARP_MOUSE_SENS", Default = "1.0", Min = 0.1, Max = 3, Step = 0.05, OmitWhenDefault = true, Unit = "×", NumberFormat = "0.00" });
+            list.Add(new SettingDef { Id = "ads_sens", Tab = "input", Kind = "slider", Env = "LARP_ADS_SENS", Default = "1.0", Min = 0.1, Max = 3, Step = 0.05, OmitWhenDefault = true, Unit = "×", NumberFormat = "0.00" });
+            list.Add(new SettingDef { Id = "walk_scale", Tab = "input", Kind = "slider", Env = "LARP_WALK_SCALE", Default = "0.4", Min = 0.1, Max = 1, Step = 0.05, OmitWhenDefault = true, Unit = "×", NumberFormat = "0.00" });
             list.Add(Toggle("invert_y", "input", "LARP_MOUSE_INVERT_Y", "0", "1", ""));
+            list.Add(Toggle("wheel_invert", "input", "LARP_WHEEL_SCROLL_INVERT", "", "1", ""));
+            list.Add(Toggle("ds_haptics", "input", "LARP_DS_HAPTICS", "", "", "0"));
+            list.Add(Combo("ds_lightbar", "input", "LARP_DS_LIGHTBAR", null, "",
+                O("", "opt.gameDefault"), O("off", "opt.lightbar.off"), O("blue", "opt.lightbar.blue"),
+                O("red", "opt.lightbar.red"), O("amber", "opt.lightbar.amber"),
+                O("magenta", "opt.lightbar.magenta"), O("white", "opt.lightbar.white")));
             list.Add(Combo("vehicle_center", "input", "LARP_VEHICLE_AUTO_CENTER", null, "",
                 O("", "opt.gameDefault"), O("1", "opt.vehicle.on"), O("auto", "opt.vehicle.smart"), O("0", "opt.vehicle.off")));
             list.Add(Combo("keyboard_driving", "input", "LARP_KEYBOARD_DRIVING", null, "",

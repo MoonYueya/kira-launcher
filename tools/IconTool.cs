@@ -40,8 +40,6 @@ class IconTool
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     static extern bool UpdateResourceW(IntPtr hUpdate, IntPtr type, IntPtr name, ushort lang, byte[] data, uint cb);
     [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool UpdateResourceDeleteW(IntPtr hUpdate, IntPtr type, IntPtr name, ushort lang);
-    [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool EndUpdateResourceW(IntPtr hUpdate, bool discard);
 
     class ResName
@@ -185,12 +183,12 @@ class IconTool
         {
             if (args.Length >= 2 && args[0] == "list") return List(args[1]);
             if (args.Length >= 3 && args[0] == "extract") return Extract(args[1], args[2]);
-            if (args.Length >= 3 && args[0] == "set") return SetIcon(args[1], args[2], args.Length > 3 && args[3] == "--no-backup");
+            if (args.Length >= 3 && args[0] == "set") return SetIcon(args[1], args[2], args.Length > 3 && args[3] == "--backup");
             if (args.Length >= 3 && args[0] == "makeico") return MakeIco(args[1], args[2], args.Length > 3 ? args[3] : null);
             if (args.Length >= 3 && args[0] == "trim") return TrimAlpha(args[1], args[2]);
             if (args.Length >= 3 && args[0] == "compose") return Compose(args[1], args[2]);
             if (args.Length >= 3 && args[0] == "sheet") return Sheet(args[1], args[2]);
-            Console.Error.WriteLine("usage: IconTool list <exe> | extract <exe> <outdir> | makeico <png> <ico> [x,y,w,h] | set <exe> <ico> [--no-backup]");
+            Console.Error.WriteLine("usage: IconTool list <exe> | extract <exe> <outdir> | makeico <png> <ico> [x,y,w,h] | set <exe> <ico> [--backup]");
             return 2;
         }
         catch (Exception ex) { Console.Error.WriteLine("ERROR: " + ex.Message); return 1; }
@@ -461,7 +459,7 @@ class IconTool
         return 0;
     }
 
-    static int SetIcon(string exe, string icoPath, bool noBackup)
+    static int SetIcon(string exe, string icoPath, bool backup)
     {
         byte[] ico = File.ReadAllBytes(icoPath);
         if (ico.Length < 6 || BitConverter.ToUInt16(ico, 0) != 0 || BitConverter.ToUInt16(ico, 2) != 1)
@@ -487,8 +485,9 @@ class IconTool
             metas.Add(meta);
         }
 
-        if (!noBackup)
-        {
+        // Backups are opt-in: larp.exe is rebuilt constantly and .bak files
+        // only pile up (the launcher deletes them from the maintenance page).
+        if (backup) {
             string bak = exe + ".bak-icon-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
             File.Copy(exe, bak, false);
             Console.WriteLine("backup: " + bak);
@@ -505,15 +504,16 @@ class IconTool
         try
         {
             // remove every existing icon group and icon under every language
+            // (deleting a resource = UpdateResource with null data)
             foreach (var g in oldGroups)
             {
                 foreach (var lang in EnumLangsFromFile(exe, RT_GROUP_ICON, g.Name))
-                    ok &= UpdateResourceDeleteW(hUpdate, RT_GROUP_ICON, NamePtr(g.Name), lang);
+                    ok &= UpdateResourceW(hUpdate, RT_GROUP_ICON, NamePtr(g.Name), lang, null, 0);
             }
             foreach (var nm in oldIconNames)
             {
                 foreach (var lang in EnumLangsFromFile(exe, RT_ICON, nm))
-                    ok &= UpdateResourceDeleteW(hUpdate, RT_ICON, NamePtr(nm), lang);
+                    ok &= UpdateResourceW(hUpdate, RT_ICON, NamePtr(nm), lang, null, 0);
             }
             ushort langId = 1033;
             for (int i = 0; i < entries.Count; i++)

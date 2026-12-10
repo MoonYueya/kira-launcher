@@ -231,16 +231,8 @@ namespace Kira
             K("set.sharpening.label", "锐化", "Sharpening");
             K("set.sharpening.desc", "上采样后的锐化强度；默认不覆盖游戏设置。", "Sharpening after upscaling; default leaves the game's setting alone.");
             K("set.frame_generation.label", "帧生成", "Frame generation");
-            K("set.frame_generation.desc", "在真实帧之间插入生成帧，需要上采样；2× 最稳。", "Insert generated frames between real ones; needs an upscaler. 2× is the safe choice.");
-            K("set.frame_generator.label", "帧生成后端", "Frame generator");
-            K("set.frame_generator.desc", "MVFG 是兼容层自带、任意显卡可用；DLSS-G 在 RTX 30 上需要解锁器。",
-              "MVFG is larp's own and works on any GPU; DLSS-G on RTX 30 needs the unlocker.");
-            K("set.fg_backend.label", "DLSS-G 通道", "DLSS-G backend");
-            K("set.fg_backend.desc", "NGX 是兼容层自带通道（推荐）；Streamline 需要额外运行库。",
-              "NGX is larp's own path (recommended); Streamline needs the extra runtime.");
-            K("set.mfg_unlocker.label", "MFG 解锁器", "MFG unlocker");
-            K("set.mfg_unlocker.desc", "在 RTX 30 系列解锁 DLSS 帧生成；需要外部 DLL，未安装请关闭。",
-              "Unlocks DLSS frame generation on RTX 30; needs an external DLL — keep off if not installed.");
+            K("set.frame_generation.desc", "在真实帧之间插入生成帧，需要上采样；由 larp 的 MVFG 提供，任意显卡可用；默认关闭，2× 最稳。",
+              "Insert generated frames between real ones; provided by larp's MVFG on any GPU. Off by default; 2× is the safe choice.");
             K("set.texture_detail.label", "纹理细节", "Texture detail");
             K("set.texture_detail.desc", "整体降低纹理细节等级，显存紧张时使用；默认跟随游戏。",
               "Lower streamed texture detail globally when VRAM is tight; default follows the game.");
@@ -254,6 +246,22 @@ namespace Kira
               "Show real key and mouse icons for the active device; off uses larp's default icons.");
             K("set.mouse_sens.label", "鼠标灵敏度", "Mouse sensitivity");
             K("set.mouse_sens.desc", "鼠标视角灵敏度倍率；默认 1.0。", "Mouse look sensitivity multiplier; default 1.0.");
+            K("set.ads_sens.label", "瞄准灵敏度（ADS）", "Aim sensitivity (ADS)");
+            K("set.ads_sens.desc", "举枪瞄准时视角灵敏度的倍率；1.00 为不改变。", "Look sensitivity multiplier while aiming; 1.00 changes nothing.");
+            K("set.walk_scale.label", "行走速度", "Walk speed");
+            K("set.walk_scale.desc", "按住行走键时左摇杆的行程；0.40 为默认。", "Left-stick travel while the walk key is held; 0.40 by default.");
+            K("set.wheel_invert.label", "滚轮反转", "Invert scroll wheel");
+            K("set.wheel_invert.desc", "反转滚轮切换武器与电台的方向。", "Reverse the scroll wheel's weapon/radio cycling direction.");
+            K("set.ds_haptics.label", "DualSense 触觉震动", "DualSense haptics");
+            K("set.ds_haptics.desc", "PS5 手柄的触觉音效；检测到 PS 手柄时默认开启，关闭即停用。", "PS5 pad haptic audio; on by default when a PlayStation pad is present, off disables it.");
+            K("set.ds_lightbar.label", "DualSense 灯条", "DualSense light bar");
+            K("set.ds_lightbar.desc", "手柄灯条颜色；默认由游戏控制。", "Controller light-bar colour; default follows the game.");
+            K("opt.lightbar.off", "关闭", "Off");
+            K("opt.lightbar.blue", "蓝色", "Blue");
+            K("opt.lightbar.red", "红色", "Red");
+            K("opt.lightbar.amber", "琥珀", "Amber");
+            K("opt.lightbar.magenta", "品红", "Magenta");
+            K("opt.lightbar.white", "白色", "White");
             K("set.invert_y.label", "反转 Y 轴", "Invert Y");
             K("set.invert_y.desc", "上下反转鼠标视角。", "Invert vertical mouse look.");
             K("set.vehicle_center.label", "车辆镜头回中", "Vehicle auto-center");
@@ -337,12 +345,6 @@ namespace Kira
             K("opt.scale.ultraperf", "超性能", "Ultra Performance");
             K("opt.sharp.off", "关闭", "Off");
             K("opt.fg.off", "关闭", "Off");
-            K("opt.fgen.mvfg", "MVFG（推荐）", "MVFG (recommended)");
-            K("opt.fgen.dlss", "DLSS-G", "DLSS-G");
-            K("opt.fgen.fsr", "FSR 帧生成", "FSR frame gen");
-            K("opt.fgen.ditto", "DittoSR", "DittoSR");
-            K("opt.fgb.ngx", "NGX（推荐）", "NGX (recommended)");
-            K("opt.fgb.streamline", "Streamline", "Streamline");
             K("opt.texture.full", "全细节", "Full");
             K("opt.texture.one", "降一级", "One level down");
             K("opt.texture.two", "降两级", "Two levels down");

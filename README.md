@@ -198,10 +198,7 @@ LARP_LAST_INPUT=1              （原生输入时）
 | 上采样器 | 默认 / 关 / DLSS / FSR / DittoSR | `LARP_UPSCALER`。默认沿用 F10 选择。 |
 | 上采样质量 | 默认 / 原生 / 超质量 / 质量 / 均衡 / 性能 / 超性能 | `LARP_UPSCALER_SCALE`。渲染分辨率占输出的比例；性能最流畅，质量更清晰。 |
 | 锐化 | 默认 / 关 / 0.25 / 0.5 / 0.75 / 1.0 | `LARP_SHARPENING`。默认不覆盖游戏设置。 |
-| 帧生成 | 关 / 2× / 3× / 4× / 5× / 6× | `LARP_FRAME_GENERATION`。需要上采样；2× 最稳。 |
-| 帧生成后端 | MVFG（推荐）/ DLSS-G / FSR / DittoSR | `LARP_FRAME_GENERATOR`。MVFG 任意显卡可用；DLSS-G 在 RTX 30 需要解锁器。 |
-| DLSS-G 通道 | NGX（推荐）/ Streamline | `LARP_FG_BACKEND`。NGX 是兼容层自带通道；Streamline 需要额外运行库。 |
-| MFG 解锁器 | 开 / 关 | `LARP_MFG_UNLOCKER`。RTX 30 解锁 DLSS 帧生成；需要外部 DLL，未安装请关闭。 |
+| 帧生成 | 关 / 2× / 3× / 4× / 5× / 6× | `LARP_FRAME_GENERATION`。需要上采样；由 larp 的 MVFG 提供，任意显卡可用；默认关闭，2× 最稳。 |
 | 纹理细节 | 默认 / 全细节 / 降一级 / 降两级 | `LARP_TEXTURE_DETAIL`。显存紧张时降低纹理细节。 |
 | 拉伸画面 | 开 / 关 | `LARP_STRETCH`。非 16:9 窗口拉伸铺满而不是加黑边。 |
 
@@ -289,7 +286,7 @@ Launcher\
 ## 7. 图标
 
 - 游戏 exe 本身没有图标资源；启动器用首次启动时从 <https://www.rockstargames.com/VI> 下载的官方 VI 标志自动生成 `assets\vi-original.ico`，并写入 `Larp\bin\larp.exe`。
-- 原 exe 备份：`Larp\bin\larp.exe.bak-icon-*`。
+- 写入图标不再备份 exe；旧备份（`larp.exe.bak-*`）可在维护页“旧版 larp 构建 → 一键删除”中清理。
 larp.exe 被重新编译后图标会丢失，启动器已内置修复：
 - **自动**：启动器检测到 larp.exe 无图标且游戏未运行时，自动备份并写回（维护页可关闭该开关）。
 - **手动**：维护页 → 工具 → 修复 larp.exe 图标。游戏运行时不可用。

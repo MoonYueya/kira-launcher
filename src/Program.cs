@@ -108,11 +108,11 @@ namespace Kira
                 string src = Path.Combine(core.RootDir, "tools", "IconTool.exe");
                 if (!File.Exists(src)) src = Path.Combine(core.RootDir, "Kira-Launcher.exe");
                 File.Copy(src, copy, true);
-                string backup = IconEmbedder.ApplyIcon(copy, Path.Combine(core.AssetsDir, "vi-original.ico"));
+                IconEmbedder.ApplyIcon(copy, Path.Combine(core.AssetsDir, "vi-original.ico"));
                 bool ok = IconEmbedder.HasIcon(copy);
                 string outDir = Path.GetDirectoryName(Path.GetFullPath(iconTest));
                 if (!string.IsNullOrEmpty(outDir)) Directory.CreateDirectory(outDir);
-                File.WriteAllText(iconTest, (ok ? "ALL PASS" : "FAIL") + "\r\nbackup=" + backup + "\r\n", new System.Text.UTF8Encoding(false));
+                File.WriteAllText(iconTest, (ok ? "ALL PASS" : "FAIL") + "\r\n", new System.Text.UTF8Encoding(false));
                 return ok ? 0 : 1;
             }
             if (!string.IsNullOrEmpty(updateCheck))

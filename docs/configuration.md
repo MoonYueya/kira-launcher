@@ -73,8 +73,8 @@ Kira-Launcher.exe（本仓库）
 | `upscaler_sharpening` | `0` | 锐化 | `LARP_SHARPENING` 覆盖 |
 | `frame_rate` | `default` | 游戏自己的帧率上限 | 被 `LARP_FRAME_RATE=30` 覆盖 |
 | `desired_fps` | `60` | 游戏期望帧率（UI/时钟步长） | 同上，实际以 `LARP_FRAME_RATE` 为准 |
-| `frame_generation` | `default` | 帧生成 | 被 `LARP_FRAME_GENERATION=off` 覆盖 |
-| `frame_generator` | `default` | 帧生成后端 | 被 `LARP_FRAME_GENERATOR=mvfg` 覆盖 |
+| `frame_generation` | `default` | 帧生成 | 被 `LARP_FRAME_GENERATION` 覆盖（启动器默认关） |
+| `frame_generator` | `default` | 帧生成后端 | 启动器不再写 `LARP_FRAME_GENERATOR`；由 larp 使用自身 MVFG |
 | `reflex` | `on` | NVIDIA Reflex | 与 `reflex_sleep` 不是同一个东西 |
 | `sync_interval` | `1` | 垂直同步间隔 | — |
 | `taa` | `0` | 时间抗锯齿 | 配合 DLSS 时通常关 |
@@ -123,11 +123,8 @@ Kira-Launcher.exe（本仓库）
 |---|---|---|---|
 | `LARP_FRAME_RATE` | 来自 `options.ini`（30） | 帧率上限 | **源码** |
 | `LARP_REFLEX_SLEEP` | 来自 `options.ini`（off） | 帧前 CPU 睡眠 | **源码**；效果未在 Windows A/B |
-| `LARP_FRAME_GENERATOR` | `mvfg` | 帧生成后端（仅 FG 开启时有用） | **源码** |
-| `LARP_FRAME_GENERATION` | `off` | 是否插入生成帧 | **实测**：开 FG 时 8,861/7,382 MB 超预算、纹理每帧重放 12–39 次、30→12 fps，并撕裂；关 |
+| `LARP_FRAME_GENERATION` | `off` | 是否插入生成帧（由 larp 自带的 MVFG 提供，任意显卡可用） | **实测**：开 FG 时 8,861/7,382 MB 超预算、纹理每帧重放 12–39 次、30→12 fps，并撕裂；关 |
 | `LARP_NO_TEARING` | `1` | 关掉 ALLOW_TEARING，按显示步进呈现 | **源码**；这是为生成帧的撕裂带设的 |
-| `LARP_FG_BACKEND` | `ngx` | DLSS-G 走 larp 自己的 NGX 通道 | **注释**：Streamline 路径曾慢 14×，未复测 |
-| `LARP_MFG_UNLOCKER` | `0` | RTX 30 的 DLSS-G 解锁器 | **源码**；需要外部 DLL |
 
 ### 4.4 显存与持有
 
@@ -199,7 +196,7 @@ Kira-Launcher.exe（本仓库）
 - `LARP_COMPACT_HEAPS`：有代码但无 drain，冻结。
 - `reflex_sleep=off`：上游只说 Linux/Proton 观察到队列变化，Windows 未验证；别当性能开关。
 
-未验证、别照抄注释当结论的：`preload_threads`、`dstorage_*`、`pipeline_wait`、`keep_drawn`、`fg_backend`、`no_tearing` 的收益、`PROMPT_ICONS` 的开销。
+未验证、别照抄注释当结论的：`preload_threads`、`dstorage_*`、`pipeline_wait`、`keep_drawn`、`no_tearing` 的收益、`PROMPT_ICONS` 的开销。
 
 ---
 

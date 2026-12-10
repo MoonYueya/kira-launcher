@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -20,6 +21,64 @@ namespace Kira
         delegate bool EnumResNameProc(IntPtr hModule, IntPtr type, IntPtr name, IntPtr lParam);
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool EnumResourceNamesW(IntPtr hModule, IntPtr type, EnumResNameProc proc, IntPtr lParam);
+
+        delegate bool EnumResLangProc(IntPtr hModule, IntPtr type, IntPtr name, ushort lang, IntPtr lParam);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool EnumResourceLanguagesW(IntPtr hModule, IntPtr type, IntPtr name, EnumResLangProc proc, IntPtr lParam);
+
+        class ResRef
+        {
+            public IntPtr Type;
+            public int Id;
+            public string Name;
+            public ushort Lang;
+        }
+
+        // Every icon group/icon under every language currently in the file.
+        // Replacing icons without deleting the old ones leaves stale groups
+        // that Explorer may prefer over the new one.
+        static List<ResRef> EnumIconResources(string exePath)
+        {
+            var list = new List<ResRef>();
+            IntPtr mod = LoadLibraryExW(exePath, IntPtr.Zero, LOAD_LIBRARY_AS_DATAFILE);
+            if (mod == IntPtr.Zero) return list;
+            try
+            {
+                EnumIconType(mod, RT_GROUP_ICON, list);
+                EnumIconType(mod, RT_ICON, list);
+            }
+            finally { FreeLibrary(mod); }
+            return list;
+        }
+
+        static void EnumIconType(IntPtr mod, IntPtr type, List<ResRef> list)
+        {
+            var names = new List<ResRef>();
+            EnumResourceNamesW(mod, type, delegate(IntPtr h, IntPtr t, IntPtr n, IntPtr l)
+            {
+                var r = new ResRef { Type = type };
+                long v = n.ToInt64();
+                if ((v >> 16) == 0) r.Id = (int)v;
+                else r.Name = Marshal.PtrToStringUni(n);
+                names.Add(r);
+                return true;
+            }, IntPtr.Zero);
+            foreach (var r in names)
+            {
+                var rr = r;
+                IntPtr hName = rr.Name != null ? Marshal.StringToHGlobalUni(rr.Name) : IntPtr.Zero;
+                try
+                {
+                    IntPtr pass = rr.Name != null ? hName : new IntPtr(rr.Id);
+                    EnumResourceLanguagesW(mod, type, pass, delegate(IntPtr h, IntPtr t, IntPtr n, ushort lang, IntPtr l)
+                    {
+                        list.Add(new ResRef { Type = type, Id = rr.Id, Name = rr.Name, Lang = lang });
+                        return true;
+                    }, IntPtr.Zero);
+                }
+                finally { if (hName != IntPtr.Zero) Marshal.FreeHGlobal(hName); }
+            }
+        }
 
         const uint LOAD_LIBRARY_AS_DATAFILE = 0x2;
         static readonly IntPtr RT_ICON = (IntPtr)3;
@@ -75,16 +134,28 @@ namespace Kira
                 metas[i] = meta;
             }
 
-            string backup = exePath + ".bak-icon-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-            int n = 2;
-            while (File.Exists(backup)) { backup = exePath + ".bak-icon-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + n; n++; }
-            File.Copy(exePath, backup, false);
+            // No backup copy: larp.exe is rebuilt constantly and the old
+            // backups only pile up. Existing backups can be removed from the
+            // maintenance page ("旧版 larp 构建 → 一键删除").
+            var stale = EnumIconResources(exePath);
 
             IntPtr h = BeginUpdateResourceW(exePath, false);
             if (h == IntPtr.Zero) throw new Exception("BeginUpdateResource failed (err " + Marshal.GetLastWin32Error() + ")");
             bool ok = true;
             try
             {
+                // Deleting a resource = UpdateResource with null data.
+                foreach (var r in stale)
+                {
+                    IntPtr hName = r.Name != null ? Marshal.StringToHGlobalUni(r.Name) : IntPtr.Zero;
+                    try
+                    {
+                        IntPtr namePtr = r.Name != null ? hName : new IntPtr(r.Id);
+                        ok &= UpdateResourceW(h, r.Type, namePtr, r.Lang, null, 0);
+                    }
+                    finally { if (hName != IntPtr.Zero) Marshal.FreeHGlobal(hName); }
+                }
+
                 ushort lang = 1033;
                 for (int i = 0; i < count; i++)
                     ok &= UpdateResourceW(h, RT_ICON, (IntPtr)(i + 1), lang, images[i], (uint)images[i].Length);
@@ -108,7 +179,7 @@ namespace Kira
             {
                 EndUpdateResourceW(h, !ok);
             }
-            return backup;
+            return "";
         }
     }
 }

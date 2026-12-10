@@ -314,11 +314,8 @@ namespace Kira
             set("LARP_RESIDENCY_PRIORITY", s.Get("residency"));
             set("LARP_LOG", s.Get("log_level"));
             set("LARP_CARD_TIMES", s.Get("card_times"));
-            set("LARP_FRAME_GENERATOR", s.Get("frame_generator"));
             set("LARP_FRAME_GENERATION", s.Get("frame_generation"));
             if (s.Get("no_tearing") == "1") set("LARP_NO_TEARING", "1");
-            set("LARP_FG_BACKEND", s.Get("fg_backend"));
-            set("LARP_MFG_UNLOCKER", s.Get("mfg_unlocker"));
             set("LARP_COPY_MERGE", s.Get("copy_merge"));
             set("LARP_D3D12_DRED", s.Get("dred"));
             set("LARP_FRAME_RING", s.Get("frame_ring"));
