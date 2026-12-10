@@ -54,7 +54,7 @@ namespace Kira
 
         // named elements
         Grid TitleBar;
-        Button BtnMin, BtnClose, BtnRefresh, BtnAutoFind, BtnBrowse, BtnLaunch, BtnReset, BtnLogs, BtnOpenLarp;
+        Button BtnMin, BtnClose, BtnRefresh, BtnAutoFind, BtnBrowse, BtnLaunch, BtnReset, BtnLogs, BtnOpenLarp, BtnCopyCmd;
         RadioButton LangZh, LangEn, ConsoleX, ConsoleS;
         TextBlock HeroKicker, HeroSub, HeroTagline, HeroTagline2, StatusKicker, GameDirLabel, GamePathText, FindStatusText,
             LaunchText, LaunchSub, RunStatus, ElapsedText, ConsoleLabel, SkipIntroLabel, NativeLabel, MinimizeLabel,
@@ -252,7 +252,7 @@ namespace Kira
             TitleBar = F<Grid>("TitleBar");
             BtnMin = F<Button>("BtnMin"); BtnClose = F<Button>("BtnClose");
             BtnRefresh = F<Button>("BtnRefresh"); BtnAutoFind = F<Button>("BtnAutoFind"); BtnBrowse = F<Button>("BtnBrowse");
-            BtnLaunch = F<Button>("BtnLaunch"); BtnReset = F<Button>("BtnReset"); BtnLogs = F<Button>("BtnLogs"); BtnOpenLarp = F<Button>("BtnOpenLarp");
+            BtnLaunch = F<Button>("BtnLaunch"); BtnReset = F<Button>("BtnReset"); BtnLogs = F<Button>("BtnLogs"); BtnOpenLarp = F<Button>("BtnOpenLarp"); BtnCopyCmd = F<Button>("BtnCopyCmd");
             LangZh = F<RadioButton>("LangZh"); LangEn = F<RadioButton>("LangEn");
             ConsoleX = F<RadioButton>("ConsoleX"); ConsoleS = F<RadioButton>("ConsoleS");
             HeroKicker = F<TextBlock>("HeroKicker"); HeroSub = F<TextBlock>("HeroSub");
@@ -370,6 +370,7 @@ namespace Kira
             BtnBrowse.Click += delegate { BrowseGame(); };
             BtnReset.Click += delegate { ResetTab(); };
             BtnLogs.Click += delegate { OpenFolder(Path.Combine(_core.LarpDir, "logs")); };
+            BtnCopyCmd.Click += delegate { ShowLaunchCommand(); };
             BtnOpenLarp.Click += delegate { OpenFolder(_core.LarpDir); };
 
             LangZh.Checked += delegate { if (!_suppressLang && _lang != "zh-CN") SwitchLanguage("zh-CN"); };
@@ -442,6 +443,148 @@ namespace Kira
                 if (_tab == "maintenance") RefreshTab();
             });
             dlg.ShowDialog();
+        }
+
+        // The same shape bin\launch.ps1 builds: run "<title>" --execute -- [-skipToIIS]
+        string LaunchCommandArgs(out bool ok)
+        {
+            ok = false;
+            string gameDir = _core.ReadGameDir();
+            if (string.IsNullOrEmpty(gameDir)) gameDir = _gameDir;
+            gameDir = (gameDir ?? "").Trim();
+            if (gameDir.Length == 0) return null;
+            string title = Path.Combine(gameDir, "game_scarlett_master.exe");
+            string args = "run \"" + title + "\" --execute --";
+            if (_core.Store.Config.skipIntro) args += " -skipToIIS";
+            ok = true;
+            return args;
+        }
+
+        void ShowLaunchCommand()
+        {
+            bool ok;
+            string args = LaunchCommandArgs(out ok);
+            if (!ok || args == null)
+            {
+                MessageBox.Show(this, L.T("cmd.noGameDir"), L.T("cmd.title"), MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            string text = L.F("cmd.text", _core.LarpExe, _core.LarpDir, args);
+            if (TrySetClipboard(text)) ToastAt(L.T("cmd.copyToast"));
+            ShowCommandDialog(text, args);
+        }
+
+        static bool TrySetClipboard(string text)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                try { Clipboard.SetText(text); return true; }
+                catch { try { System.Threading.Thread.Sleep(60); } catch { } }
+            }
+            return false;
+        }
+
+        void ShowCommandDialog(string text, string args)
+        {
+            var win = new Window
+            {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.Manual,
+                Width = 660,
+                Height = 320,
+                WindowStyle = WindowStyle.None,
+                AllowsTransparency = true,
+                Background = Brushes.Transparent,
+                FontFamily = new FontFamily("Microsoft YaHei UI")
+            };
+            var shell = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x12, 0x0C, 0x1D)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x21, 0x48)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(20)
+            };
+            var grid = new Grid();
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var title = new TextBlock { Text = L.T("cmd.title"), FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xF7, 0xEC, 0xDF)) };
+            title.Margin = new Thickness(0, 0, 0, 10);
+            grid.Children.Add(title);
+
+            var box = new TextBox
+            {
+                Text = text,
+                IsReadOnly = true,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.NoWrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Background = new SolidColorBrush(Color.FromRgb(0x0E, 0x09, 0x18)),
+                Foreground = new SolidColorBrush(Color.FromRgb(0xF7, 0xEC, 0xDF)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x21, 0x48)),
+                Padding = new Thickness(10),
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12
+            };
+            Grid.SetRow(box, 1);
+            grid.Children.Add(box);
+
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+            buttons.Children.Add(DialogButton(L.T("cmd.save"), delegate { SavePixCmd(args); }));
+            buttons.Children.Add(DialogButton(L.T("cmd.copy"), delegate { if (TrySetClipboard(text)) ToastAt(L.T("cmd.copyToast")); }));
+            buttons.Children.Add(DialogButton(L.T("cmd.close"), delegate { win.Close(); }));
+            Grid.SetRow(buttons, 2);
+            grid.Children.Add(buttons);
+
+            shell.Child = grid;
+            win.Content = shell;
+            win.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
+            {
+                if (e.OriginalSource is DependencyObject) { try { win.DragMove(); } catch { } }
+            };
+            win.ShowDialog();
+        }
+
+        static Button DialogButton(string text, Action onClick)
+        {
+            var b = new Button
+            {
+                Content = text,
+                Background = new SolidColorBrush(Color.FromRgb(0x24, 0x1A, 0x39)),
+                Foreground = new SolidColorBrush(Color.FromRgb(0xF7, 0xEC, 0xDF)),
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(14, 6, 14, 6),
+                Margin = new Thickness(8, 0, 0, 0),
+                Cursor = Cursors.Hand
+            };
+            b.Click += delegate { onClick(); };
+            return b;
+        }
+
+        void SavePixCmd(string args)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = L.T("cmd.pixFileName"),
+                Filter = L.T("cmd.pixFilter"),
+                DefaultExt = ".cmd",
+                AddExtension = true
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                string cmd = "@echo off\r\ncd /d \"" + _core.LarpDir + "\"\r\n\"" + _core.LarpExe + "\" " + args + "\r\n";
+                File.WriteAllText(dlg.FileName, cmd, System.Text.Encoding.Default);
+                MessageBox.Show(this, L.F("cmd.saveDone", dlg.FileName), L.T("cmd.title"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, L.F("cmd.saveFail", ex.Message), L.T("cmd.title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         void InitSelfUpdate()
@@ -777,6 +920,7 @@ namespace Kira
                 FooterDisclaimer.Text = L.T("footer.disclaimer");
                 FooterBuild.Text = L.F("footer.build", VersionText()) + "  ·  KIRA v" + SelfUpdater.Version;
                 BtnLogs.Content = L.T("footer.logs");
+                BtnCopyCmd.Content = L.T("cmd.button");
                 BtnOpenLarp.Content = L.T("footer.openLarp");
                 BtnMin.ToolTip = L.T("common.min");
                 BtnClose.ToolTip = L.T("common.close");

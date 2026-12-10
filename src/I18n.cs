@@ -415,6 +415,20 @@ namespace Kira
             K("footer.build", "larp {0}", "larp {0}");
             K("footer.logs", "日志文件夹", "Log folder");
             K("footer.openLarp", "打开部署目录", "Open deploy folder");
+            K("cmd.button", "复制启动命令", "Copy launch command");
+            K("cmd.title", "启动命令", "Launch command");
+            K("cmd.text", "可执行文件：{0}\r\n工作目录： {1}\r\n参数：     {2}",
+              "Executable: {0}\r\nWorking directory: {1}\r\nArguments: {2}");
+            K("cmd.copy", "复制", "Copy");
+            K("cmd.save", "保存为 PIX 启动.cmd", "Save as PIX launch .cmd");
+            K("cmd.close", "关闭", "Close");
+            K("cmd.copyToast", "已复制，可直接粘贴到 PIX 的 Command Line Args", "Copied — paste into PIX's Command Line Args");
+            K("cmd.noGameDir", "还没有设置游戏目录：先选择包含 game_scarlett_master.exe 的文件夹。",
+              "No game folder yet: choose the folder containing game_scarlett_master.exe first.");
+            K("cmd.saveDone", "已保存：{0}", "Saved: {0}");
+            K("cmd.saveFail", "保存失败：{0}", "Save failed: {0}");
+            K("cmd.pixFileName", "PIX 启动.cmd", "PIX launch.cmd");
+            K("cmd.pixFilter", "批处理 (*.cmd)|*.cmd", "Batch file (*.cmd)|*.cmd");
             K("common.min", "最小化", "Minimize");
             K("common.close", "关闭", "Close");
             K("common.refresh", "刷新", "Refresh");

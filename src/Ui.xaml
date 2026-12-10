@@ -859,7 +859,8 @@
     <TextBlock x:Name="FooterDisclaimer" Style="{StaticResource Desc}" FontSize="10.2" VerticalAlignment="Center"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
       <TextBlock x:Name="FooterBuild" Style="{StaticResource Desc}" FontSize="10.2" VerticalAlignment="Center"/>
-      <Button x:Name="BtnLogs" Style="{StaticResource LinkButton}" Content="日志文件夹" Margin="14,0,0,0" VerticalAlignment="Center"/>
+      <Button x:Name="BtnCopyCmd" Style="{StaticResource LinkButton}" Content="复制启动命令" Margin="14,0,0,0" VerticalAlignment="Center"/>
+      <Button x:Name="BtnLogs" Style="{StaticResource LinkButton}" Content="日志文件夹" Margin="12,0,0,0" VerticalAlignment="Center"/>
       <Button x:Name="BtnOpenLarp" Style="{StaticResource LinkButton}" Content="打开部署目录" Margin="12,0,0,0" VerticalAlignment="Center"/>
     </StackPanel>
   </Grid>

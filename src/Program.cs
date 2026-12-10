@@ -45,6 +45,7 @@ namespace Kira
             string dlShot = null;
             string updateCheck = null;
             string autoConfigOut = null;
+            string cmdTextOut = null;
             long fakeVram = 0;
             string fakeGpu = null;
             for (int i = 0; i < args.Length; i++)
@@ -61,6 +62,7 @@ namespace Kira
                 else if (a == "--dlshot" && next != null) { dlShot = next; i++; }
                 else if (a == "--updatecheck" && next != null) { updateCheck = next; i++; }
                 else if (a == "--autoconfig" && next != null) { autoConfigOut = next; i++; }
+                else if (a == "--cmdtext" && next != null) { cmdTextOut = next; i++; }
                 else if (a == "--fake-vram" && next != null) { long.TryParse(next, NumberStyles.Integer, CultureInfo.InvariantCulture, out fakeVram); i++; }
                 else if (a == "--fake-gpu" && next != null) { fakeGpu = next; i++; }
                 else if (a == "--plan" && next != null) { opts.PlanPath = next; i++; }
@@ -79,6 +81,25 @@ namespace Kira
             var core = new LauncherCore(root);
             Dbg(root, "core larp=" + core.LarpDir);
             Dbg(root, "kira v" + SelfUpdater.Version);
+
+            if (!string.IsNullOrEmpty(cmdTextOut))
+            {
+                string gameDir = core.ReadGameDir();
+                if (string.IsNullOrEmpty(gameDir))
+                {
+                    File.WriteAllText(cmdTextOut, "error=no game dir\r\n", new System.Text.UTF8Encoding(false));
+                    return 1;
+                }
+                string title = Path.Combine(gameDir.Trim(), "game_scarlett_master.exe");
+                string launchArgs = "run \"" + title + "\" --execute --";
+                if (core.Store.Config.skipIntro) launchArgs += " -skipToIIS";
+                string text = "exe=" + core.LarpExe + "\r\nworkdir=" + core.LarpDir + "\r\nargs=" + launchArgs + "\r\n"
+                    + "@echo off\r\ncd /d \"" + core.LarpDir + "\"\r\n\"" + core.LarpExe + "\" " + launchArgs + "\r\n";
+                string dir = Path.GetDirectoryName(Path.GetFullPath(cmdTextOut));
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(cmdTextOut, text, new System.Text.UTF8Encoding(false));
+                return 0;
+            }
 
             if (!string.IsNullOrEmpty(autoConfigOut))
             {
