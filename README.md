@@ -198,6 +198,7 @@ LARP_LAST_INPUT=1              （原生输入时）
 | 上采样器 | 默认 / 关 / DLSS / FSR / DittoSR | `LARP_UPSCALER`。默认沿用 F10 选择。 |
 | 上采样质量 | 默认 / 原生 / 超质量 / 质量 / 均衡 / 性能 / 超性能 | `LARP_UPSCALER_SCALE`。渲染分辨率占输出的比例；性能最流畅，质量更清晰。 |
 | 锐化 | 默认 / 关 / 0.25 / 0.5 / 0.75 / 1.0 | `LARP_SHARPENING`。默认不覆盖游戏设置。 |
+| DLSS 预设 | 自动（默认 M）/ K / J / L / N / O / A–I、M | `LARP_DLSS_PRESET`。DLSS 超分重建模型（层支持 A–O）；J/K/L 等新预设需较新 DLL，缺失时层告警并回落 M；重启游戏生效。 |
 | 帧生成 | 关 / 2× / 3× / 4× / 5× / 6× | `LARP_FRAME_GENERATION`。需要上采样；由 larp 的 MVFG 提供，任意显卡可用；默认关闭，2× 最稳。 |
 | 纹理细节 | 默认 / 全细节 / 降一级 / 降两级 | `LARP_TEXTURE_DETAIL`。显存紧张时降低纹理细节。 |
 | 拉伸画面 | 开 / 关 | `LARP_STRETCH`。非 16:9 窗口拉伸铺满而不是加黑边。 |

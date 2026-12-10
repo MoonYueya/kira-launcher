@@ -230,6 +230,10 @@ namespace Kira
             K("set.upscaler_scale.desc", "渲染分辨率占输出的比例。性能最流畅，质量更清晰。", "Render resolution as a share of output; Performance is fastest, Quality is sharper.");
             K("set.sharpening.label", "锐化", "Sharpening");
             K("set.sharpening.desc", "上采样后的锐化强度；默认不覆盖游戏设置。", "Sharpening after upscaling; default leaves the game's setting alone.");
+            K("set.dlss_preset.label", "DLSS 预设", "DLSS preset");
+            K("set.dlss_preset.desc", "决定 DLSS 超分使用的重建模型（层支持 A–O）。J/K/L 等新预设需要较新的 DLSS DLL，缺失时层会告警并回落到 M；默认“自动”即不设置、层使用 M。重启游戏生效。",
+              "Reconstruction model used by DLSS upscaling (the layer accepts A–O). Newer presets (J/K/L…) need a newer DLSS DLL; when missing, the layer warns and falls back to M. Auto sets nothing, so the layer uses M. Restart the game to apply.");
+            K("opt.preset.auto", "自动（默认 M）", "Auto (layer default M)");
             K("set.frame_generation.label", "帧生成", "Frame generation");
             K("set.frame_generation.desc", "在真实帧之间插入生成帧，需要上采样；由 larp 的 MVFG 提供，任意显卡可用；默认关闭，2× 最稳。",
               "Insert generated frames between real ones; provided by larp's MVFG on any GPU. Off by default; 2× is the safe choice.");

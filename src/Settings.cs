@@ -315,6 +315,10 @@ namespace Kira
                 O("performance", "opt.scale.performance"), O("ultra performance", "opt.scale.ultraperf")));
             list.Add(Combo("sharpening", "graphics", "LARP_SHARPENING", null, "",
                 O("", "opt.gameDefault"), O("off", "opt.sharp.off"), O("0.25", "0.25"), O("0.5", "0.5"), O("0.75", "0.75"), O("1", "1.0")));
+            list.Add(Combo("dlss_preset", "graphics", "LARP_DLSS_PRESET", null, "",
+                O("", "opt.preset.auto"), O("K", "K"), O("J", "J"), O("L", "L"), O("N", "N"), O("O", "O"),
+                O("A", "A"), O("B", "B"), O("C", "C"), O("D", "D"), O("E", "E"), O("F", "F"), O("G", "G"),
+                O("H", "H"), O("I", "I"), O("M", "M（层默认）")));
             list.Add(Combo("frame_generation", "graphics", "LARP_FRAME_GENERATION", null, "off",
                 O("off", "opt.fg.off"), O("2x", "2×"), O("3x", "3×"), O("4x", "4×"), O("5x", "5×"), O("6x", "6×")));
             list.Add(Combo("texture_detail", "graphics", "LARP_TEXTURE_DETAIL", null, "",

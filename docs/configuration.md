@@ -124,6 +124,7 @@ Kira-Launcher.exe（本仓库）
 | `LARP_FRAME_RATE` | 来自 `options.ini`（30） | 帧率上限 | **源码** |
 | `LARP_REFLEX_SLEEP` | 来自 `options.ini`（off） | 帧前 CPU 睡眠 | **源码**；效果未在 Windows A/B |
 | `LARP_FRAME_GENERATION` | `off` | 是否插入生成帧（由 larp 自带的 MVFG 提供，任意显卡可用） | **实测**：开 FG 时 8,861/7,382 MB 超预算、纹理每帧重放 12–39 次、30→12 fps，并撕裂；关 |
+| `LARP_DLSS_PRESET` | 未设置（层用 M） | DLSS 超分重建模型，字母 A–O | **源码**（`crates/larp-gpu/src/dlss.rs`，默认 PRESET_M = 13）；未知预设回落 M 并告警 |
 | `LARP_NO_TEARING` | `1` | 关掉 ALLOW_TEARING，按显示步进呈现 | **源码**；这是为生成帧的撕裂带设的 |
 
 ### 4.4 显存与持有
